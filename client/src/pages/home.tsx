@@ -127,6 +127,11 @@ export default function Home() {
     );
   };
 
+  const hasCustomBackground = (key: string) => {
+    const content = siteContent.find(item => item.key === key);
+    return content && content.backgroundType && content.backgroundType !== 'none';
+  };
+
   const catalogRequestMutation = useMutation({
     mutationFn: async (data: z.infer<typeof catalogRequestSchema>) => {
       const response = await apiRequest('POST', '/api/catalog-requests', data);
@@ -397,7 +402,7 @@ export default function Home() {
       </section>
 
       {/* Collections Section */}
-      <section id="collections" className="relative py-20 bg-muted overflow-hidden" style={getSectionStyle('collections.title')}>
+      <section id="collections" className={`relative py-20 overflow-hidden ${!hasCustomBackground('collections.title') ? 'bg-muted' : ''}`} style={getSectionStyle('collections.title')}>
         {getSectionOverlay('collections.title')}
         <div className="container mx-auto px-4 relative z-10">
           <div className="text-center mb-16">
@@ -445,7 +450,7 @@ export default function Home() {
       </section>
 
       {/* Why Choose Us Section */}
-      <section id="why-us" className="relative py-20 bg-background overflow-hidden" style={getSectionStyle('why_us.title')}>
+      <section id="why-us" className={`relative py-20 overflow-hidden ${!hasCustomBackground('why_us.title') ? 'bg-background' : ''}`} style={getSectionStyle('why_us.title')}>
         {getSectionOverlay('why_us.title')}
         <div className="container mx-auto px-4 relative z-10">
           <div className="text-center mb-16">
@@ -565,7 +570,7 @@ export default function Home() {
       </section>
 
       {/* Production Stats Section */}
-      <section className="relative py-20 bg-primary text-white overflow-hidden" style={getSectionStyle('production.title')}>
+      <section className={`relative py-20 text-white overflow-hidden ${!hasCustomBackground('production.title') ? 'bg-primary' : ''}`} style={getSectionStyle('production.title')}>
         {getSectionOverlay('production.title')}
         <div className="container mx-auto px-4 relative z-10">
           <div className="text-center mb-16">
