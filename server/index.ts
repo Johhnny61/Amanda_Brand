@@ -12,33 +12,39 @@ const PgStore = ConnectPgSimple(session);
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
 // Session configuration
-app.use(session({
-  store: new PgStore({
-    pool,
-    tableName: 'session',
-    createTableIfMissing: true,
+app.use(
+  session({
+    store: new PgStore({
+      pool,
+      tableName: "session",
+      createTableIfMissing: true,
+    }),
+    secret:
+      process.env.SESSION_SECRET ||
+      "amanda-brand-secret-key-change-in-production",
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      secure: process.env.NODE_ENV === "production",
+      httpOnly: true,
+      maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days
+      sameSite: "lax",
+    },
   }),
-  secret: process.env.SESSION_SECRET || 'amanda-brand-secret-key-change-in-production',
-  resave: false,
-  saveUninitialized: false,
-  cookie: {
-    secure: process.env.NODE_ENV === 'production',
-    httpOnly: true,
-    maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days
-    sameSite: 'lax'
-  }
-}));
+);
 
-declare module 'http' {
+declare module "http" {
   interface IncomingMessage {
-    rawBody: unknown
+    rawBody: unknown;
   }
 }
-app.use(express.json({
-  verify: (req, _res, buf) => {
-    req.rawBody = buf;
-  }
-}));
+app.use(
+  express.json({
+    verify: (req, _res, buf) => {
+      req.rawBody = buf;
+    },
+  }),
+);
 app.use(express.urlencoded({ extended: false }));
 
 app.use((req, res, next) => {
@@ -73,8 +79,13 @@ app.use((req, res, next) => {
 
 async function startServer() {
   // Initialize default admin user if not exists
-  const { initializeDefaultAdmin } = await import('./init-admin');
+  const { initializeDefaultAdmin } = await import("./init-admin");
   await initializeDefaultAdmin();
+
+  // Add health check endpoint for deployment
+  app.get("/", (_req, res) => {
+    res.status(200).json({ status: "OK" });
+  });
 
   const server = await registerRoutes(app);
 
@@ -99,17 +110,33 @@ async function startServer() {
   // Other ports are firewalled. Default to 5000 if not specified.
   // this serves both the API and the client.
   // It is the only port that is not firewalled.
-  const port = parseInt(process.env.PORT || '5000', 10);
-  server.listen({
-    port,
-    host: "0.0.0.0",
-    reusePort: true,
-  }, () => {
-    log(`serving on port ${port}`);
+  const port = parseInt(process.env.PORT || "5000", 10);
+  
+  return new Promise<void>((resolve) => {
+    server.listen({
+      port,
+      host: "0.0.0.0",
+      reusePort: true,
+    }, () => {
+      log(`serving on port ${port}`);
+      resolve();
+    });
   });
 }
 
+// Start server without top-level await to prevent process exit
 startServer().catch((err) => {
   console.error("Failed to start server:", err);
   process.exit(1);
+});
+
+// Keep process alive and handle graceful shutdown
+process.on('SIGTERM', () => {
+  console.log('SIGTERM received, shutting down gracefully');
+  process.exit(0);
+});
+
+process.on('SIGINT', () => {
+  console.log('SIGINT received, shutting down gracefully');
+  process.exit(0);
 });

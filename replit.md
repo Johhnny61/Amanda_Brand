@@ -51,6 +51,7 @@ Preferred communication style: Simple, everyday language.
 - **Automatic admin initialization:** Default admin user (username: `admin`, password: `admin2025`) is created automatically on server startup if no admin exists
 - Admin credentials can be changed via Settings tab in admin panel (`/api/auth/change-password` endpoint)
 - Sessions persist in PostgreSQL to maintain login state across server restarts
+- Health check endpoint at `/` returns `{"status": "OK"}` for deployment monitoring
 
 **Data Layer:**
 - Storage abstraction in `server/storage.ts` implementing `IStorage` interface

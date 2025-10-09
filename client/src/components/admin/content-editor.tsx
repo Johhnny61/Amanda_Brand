@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { Save, Edit, Globe, FileText } from 'lucide-react';
@@ -102,6 +103,7 @@ const contentKeys = [
 ];
 
 export function ContentEditor() {
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedContentKey, setSelectedContentKey] = useState<string>('');
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -128,6 +130,7 @@ export function ContentEditor() {
       toast({ title: "Контент обновлен" });
       queryClient.invalidateQueries({ queryKey: ['/api/site-content'] });
       form.reset();
+      setIsDialogOpen(false);
       setSelectedContentKey('');
     },
     onError: () => {
@@ -148,6 +151,8 @@ export function ContentEditor() {
       contentRu: existing?.contentRu || '',
       contentEn: existing?.contentEn || '',
     });
+
+    setIsDialogOpen(true);
   };
 
   const onSubmit = (data: z.infer<typeof contentSchema>) => {
@@ -158,6 +163,8 @@ export function ContentEditor() {
     return siteContent.find(content => content.key === key);
   };
 
+  const selectedItem = contentKeys.find(item => item.key === selectedContentKey);
+
   return (
     <div className="space-y-6">
       <div>
@@ -165,180 +172,159 @@ export function ContentEditor() {
         <p className="text-muted-foreground">Управление текстовым контентом сайта на разных языках</p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Content List */}
-        <div className="lg:col-span-1">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <FileText className="w-5 h-5" />
-                <span>Контент</span>
-              </CardTitle>
-              <CardDescription>
-                Выберите элемент для редактирования
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-2">
-                {contentKeys.map((item) => {
-                  const content = getContentByKey(item.key);
-                  return (
-                    <div
-                      key={item.key}
-                      className={`p-3 rounded-lg border cursor-pointer transition-colors ${
-                        selectedContentKey === item.key ? 'border-primary bg-primary/5' : 'hover:border-border'
-                      }`}
-                      onClick={() => handleEditContent(item.key)}
-                      data-testid={`content-item-${item.key}`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <div className="flex-1">
-                          <h4 className="font-medium text-sm">{item.label}</h4>
-                          <p className="text-xs text-muted-foreground">{item.description}</p>
-                        </div>
-                        <div className="flex items-center space-x-2">
-                          {content ? (
-                            <div className="w-2 h-2 bg-green-500 rounded-full" title="Настроен" />
-                          ) : (
-                            <div className="w-2 h-2 bg-red-500 rounded-full" title="Не настроен" />
-                          )}
-                          <Edit className="w-4 h-4 text-muted-foreground" />
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Content Editor */}
-        <div className="lg:col-span-2">
-          {selectedContentKey ? (
-            <Card>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {contentKeys.map((item) => {
+          const content = getContentByKey(item.key);
+          return (
+            <Card key={item.key} className="relative">
               <CardHeader>
-                <CardTitle className="flex items-center space-x-2">
-                  <Edit className="w-5 h-5" />
-                  <span>
-                    {contentKeys.find(item => item.key === selectedContentKey)?.label}
-                  </span>
-                </CardTitle>
-                <CardDescription>
-                  {contentKeys.find(item => item.key === selectedContentKey)?.description}
-                </CardDescription>
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <CardTitle className="text-base">{item.label}</CardTitle>
+                    <CardDescription className="text-sm mt-1">
+                      {item.description}
+                    </CardDescription>
+                  </div>
+                  {content ? (
+                    <div className="w-2 h-2 bg-green-500 rounded-full ml-2 mt-1" title="Настроен" />
+                  ) : (
+                    <div className="w-2 h-2 bg-red-500 rounded-full ml-2 mt-1" title="Не настроен" />
+                  )}
+                </div>
               </CardHeader>
               <CardContent>
-                <Form {...form}>
-                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                    <input type="hidden" {...form.register('key')} />
-                    
-                    <Tabs defaultValue="ru" className="w-full">
-                      <TabsList className="grid w-full grid-cols-2">
-                        <TabsTrigger value="ru" className="flex items-center space-x-2">
-                          <Globe className="w-4 h-4" />
-                          <span>Русский</span>
-                        </TabsTrigger>
-                        <TabsTrigger value="en" className="flex items-center space-x-2">
-                          <Globe className="w-4 h-4" />
-                          <span>English</span>
-                        </TabsTrigger>
-                      </TabsList>
-                      
-                      <TabsContent value="ru" className="space-y-4">
-                        <FormField
-                          control={form.control}
-                          name="contentRu"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Контент (Русский)</FormLabel>
-                              <FormControl>
-                                {contentKeys.find(item => item.key === selectedContentKey)?.type === 'textarea' ? (
-                                  <Textarea 
-                                    rows={6} 
-                                    {...field} 
-                                    data-testid="textarea-content-ru"
-                                  />
-                                ) : (
-                                  <Input 
-                                    {...field} 
-                                    data-testid="input-content-ru"
-                                  />
-                                )}
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                      </TabsContent>
-                      
-                      <TabsContent value="en" className="space-y-4">
-                        <FormField
-                          control={form.control}
-                          name="contentEn"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Content (English)</FormLabel>
-                              <FormControl>
-                                {contentKeys.find(item => item.key === selectedContentKey)?.type === 'textarea' ? (
-                                  <Textarea 
-                                    rows={6} 
-                                    {...field} 
-                                    data-testid="textarea-content-en"
-                                  />
-                                ) : (
-                                  <Input 
-                                    {...field} 
-                                    data-testid="input-content-en"
-                                  />
-                                )}
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                      </TabsContent>
-                    </Tabs>
-
-                    <div className="flex justify-end space-x-2">
-                      <Button 
-                        type="button" 
-                        variant="outline" 
-                        onClick={() => {
-                          setSelectedContentKey('');
-                          form.reset();
-                        }}
-                        data-testid="button-cancel-content"
-                      >
-                        Отмена
-                      </Button>
-                      <Button 
-                        type="submit" 
-                        disabled={updateMutation.isPending}
-                        data-testid="button-save-content"
-                      >
-                        <Save className="w-4 h-4 mr-2" />
-                        {updateMutation.isPending ? 'Сохранение...' : 'Сохранить'}
-                      </Button>
-                    </div>
-                  </form>
-                </Form>
+                {content && (
+                  <div className="mb-3 p-2 bg-muted rounded text-xs">
+                    <p className="line-clamp-2 text-muted-foreground">
+                      {content.contentRu}
+                    </p>
+                  </div>
+                )}
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  className="w-full"
+                  onClick={() => handleEditContent(item.key)}
+                  data-testid={`button-edit-content-${item.key}`}
+                >
+                  <Edit className="w-4 h-4 mr-2" />
+                  Редактировать
+                </Button>
               </CardContent>
             </Card>
-          ) : (
-            <Card>
-              <CardContent className="flex items-center justify-center h-64">
-                <div className="text-center">
-                  <FileText className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                  <p className="text-muted-foreground">
-                    Выберите элемент контента для редактирования
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-        </div>
+          );
+        })}
       </div>
+
+      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center space-x-2">
+              <Edit className="w-5 h-5" />
+              <span>{selectedItem?.label}</span>
+            </DialogTitle>
+            <DialogDescription>
+              {selectedItem?.description}
+            </DialogDescription>
+          </DialogHeader>
+
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              <input type="hidden" {...form.register('key')} />
+              
+              <Tabs defaultValue="ru" className="w-full">
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="ru" className="flex items-center space-x-2">
+                    <Globe className="w-4 h-4" />
+                    <span>Русский</span>
+                  </TabsTrigger>
+                  <TabsTrigger value="en" className="flex items-center space-x-2">
+                    <Globe className="w-4 h-4" />
+                    <span>English</span>
+                  </TabsTrigger>
+                </TabsList>
+                
+                <TabsContent value="ru" className="space-y-4 mt-4">
+                  <FormField
+                    control={form.control}
+                    name="contentRu"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Контент (Русский)</FormLabel>
+                        <FormControl>
+                          {selectedItem?.type === 'textarea' ? (
+                            <Textarea 
+                              rows={6} 
+                              {...field} 
+                              data-testid="textarea-content-ru"
+                            />
+                          ) : (
+                            <Input 
+                              {...field} 
+                              data-testid="input-content-ru"
+                            />
+                          )}
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </TabsContent>
+                
+                <TabsContent value="en" className="space-y-4 mt-4">
+                  <FormField
+                    control={form.control}
+                    name="contentEn"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Content (English)</FormLabel>
+                        <FormControl>
+                          {selectedItem?.type === 'textarea' ? (
+                            <Textarea 
+                              rows={6} 
+                              {...field} 
+                              data-testid="textarea-content-en"
+                            />
+                          ) : (
+                            <Input 
+                              {...field} 
+                              data-testid="input-content-en"
+                            />
+                          )}
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </TabsContent>
+              </Tabs>
+
+              <div className="flex justify-end space-x-2 pt-4 border-t">
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  onClick={() => {
+                    setIsDialogOpen(false);
+                    setSelectedContentKey('');
+                    form.reset();
+                  }}
+                  data-testid="button-cancel-content"
+                >
+                  Отмена
+                </Button>
+                <Button 
+                  type="submit" 
+                  disabled={updateMutation.isPending}
+                  data-testid="button-save-content"
+                >
+                  <Save className="w-4 h-4 mr-2" />
+                  {updateMutation.isPending ? 'Сохранение...' : 'Сохранить'}
+                </Button>
+              </div>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

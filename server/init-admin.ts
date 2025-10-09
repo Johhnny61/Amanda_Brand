@@ -9,14 +9,14 @@ export async function initializeDefaultAdmin() {
     const existingAdmin = await db.select().from(users).where(eq(users.username, 'admin'));
     
     if (existingAdmin.length > 0) {
-      console.log('✓ Admin user already exists');
+      console.log('✓ Default admin user already exists');
       return;
     }
 
     // Hash the default password
     const hashedPassword = await bcrypt.hash('admin2025', 10);
 
-    // Create admin user
+    // Create default admin user
     await db.insert(users).values({
       username: 'admin',
       password: hashedPassword,
@@ -28,7 +28,7 @@ export async function initializeDefaultAdmin() {
     console.log('  Password: admin2025');
     console.log('  ⚠️  Please change the password after first login!');
   } catch (error) {
-    console.error('✗ Error creating admin user:', error);
+    console.error('✗ Error initializing admin user:', error);
   }
 }
 
