@@ -26,6 +26,11 @@ This is a full-stack web application for a sewing factory (Amanda Brand) with a 
   - Replaced all `@shared/*` aliases with relative paths `../shared/*` in server code
   - Fixed `ERR_MODULE_NOT_FOUND` error in production builds
   - All imports now follow ES module standards for Node.js without build-time aliases
+- **Fixed Vite import issue for production (Vercel):**
+  - Converted Vite imports to dynamic imports in `api/vite.ts`
+  - Vite and `vite.config` now only load in development mode when actually needed
+  - Prevents `ERR_MODULE_NOT_FOUND` errors for Vite-related files in production
+  - Production server no longer attempts to load development-only dependencies
 - Fixed critical bug: Section backgrounds (color/image) now properly apply from admin panel changes
 - Implemented database initialization system that populates all sections with default content and style settings on server startup
 - Added conditional CSS class application to prevent Tailwind classes from overriding custom background styles
