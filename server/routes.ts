@@ -253,7 +253,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/sitemap.xml', async (req, res) => {
     try {
       const collections = await storage.getCollections();
-      const baseUrl = process.env.BASE_URL || 'https://amandastyle.com';
+      const baseUrl = process.env.BASE_URL || 'https://amandabrand.com';
       
       let sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

@@ -63,7 +63,7 @@ export default function Admin() {
     <div className="min-h-screen bg-background p-4">
       <div className="max-w-7xl mx-auto">
         <div className="mb-8">
-          <h1 className="text-4xl font-bold text-primary mb-2">Админ-панель Amanda Premium</h1>
+          <h1 className="text-4xl font-bold text-primary mb-2">Админ-панель Amanda Brand</h1>
           <p className="text-muted-foreground">Управление контентом и настройками сайта</p>
         </div>
 

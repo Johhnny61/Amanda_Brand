@@ -21,7 +21,7 @@ export interface TranslationKeys {
 export const defaultTranslations: Record<'ru' | 'en', Partial<TranslationKeys>> = {
   ru: {
     'hero.title': 'ШВЕЙНАЯ ФАБРИКА',
-    'hero.subtitle': 'AMANDA PREMIUM',
+    'hero.subtitle': 'AMANDA BRAND',
     'hero.description': 'Первое интеллектуальное швейное предприятие в Кыргызстане и Центральной Азии, предлагающее полный цикл производства одежды под ключ.',
     'hero.details': 'Занимаемся оптовым пошивом одежды (рубашки, блузки и платья) под ключ под бренд для селлеров маркетплейсов, для брендов одежды, а также для магазинов одежды и школ.',
     'collections.title': 'Наши коллекции',
@@ -36,7 +36,7 @@ export const defaultTranslations: Record<'ru' | 'en', Partial<TranslationKeys>> 
   },
   en: {
     'hero.title': 'SEWING FACTORY',
-    'hero.subtitle': 'AMANDA PREMIUM',
+    'hero.subtitle': 'AMANDA BRAND',
     'hero.description': 'The first intelligent sewing enterprise in Kyrgyzstan and Central Asia, offering a complete cycle of clothing production turnkey.',
     'hero.details': 'We engage in wholesale clothing manufacturing (shirts, blouses, and dresses) turnkey under brand for marketplace sellers, clothing brands, as well as for clothing stores and schools.',
     'collections.title': 'Our Collections',
@@ -85,14 +85,14 @@ export function createSEOMetadata(language: 'ru' | 'en', siteContent: SiteConten
 
   return {
     title: language === 'ru' 
-      ? 'Amanda Premium - Швейная фабрика премиум класса | Производство одежды под ключ'
-      : 'Amanda Premium - Premium sewing factory | Turnkey clothing production',
+      ? 'Amanda Brand - Швейная фабрика премиум класса | Производство одежды под ключ'
+      : 'Amanda Brand - Premium sewing factory | Turnkey clothing production',
     description: language === 'ru'
       ? 'Первое интеллектуальное швейное предприятие в Кыргызстане. Оптовый пошив рубашек, блузок, платьев под ключ для маркетплейсов и брендов одежды.'
       : 'The first intelligent sewing enterprise in Kyrgyzstan. Wholesale manufacturing of shirts, blouses, dresses turnkey for marketplaces and clothing brands.',
     keywords: language === 'ru'
-      ? 'швейная фабрика, производство одежды, оптовый пошив, рубашки, блузки, платья, Кыргызстан, amanda premium'
-      : 'sewing factory, clothing production, wholesale manufacturing, shirts, blouses, dresses, Kyrgyzstan, amanda premium',
+      ? 'швейная фабрика, производство одежды, оптовый пошив, рубашки, блузки, платья, Кыргызстан, amanda brand'
+      : 'sewing factory, clothing production, wholesale manufacturing, shirts, blouses, dresses, Kyrgyzstan, amanda brand',
     ogTitle: `${getContent('hero.subtitle')} - ${getContent('hero.title')}`,
     ogDescription: getContent('hero.description'),
   };

@@ -120,7 +120,7 @@ export default function Home() {
               </div>
               <div>
                 <h1 className="text-xl font-bold text-primary">AMANDA</h1>
-                <p className="text-xs text-muted-foreground">PREMIUM</p>
+                <p className="text-xs text-muted-foreground">BRAND</p>
               </div>
             </div>
 
@@ -241,7 +241,7 @@ export default function Home() {
         <div className="absolute inset-0">
           <img 
             src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&h=1200" 
-            alt="Amanda Premium Factory" 
+            alt="Amanda Brand Factory" 
             className="w-full h-full object-cover"
           />
           <div className="absolute inset-0 hero-gradient"></div>
@@ -253,12 +253,12 @@ export default function Home() {
               {language === 'ru' ? (
                 <>
                   ШВЕЙНАЯ ФАБРИКА<br/>
-                  <span className="text-secondary">AMANDA PREMIUM</span>
+                  <span className="text-secondary">AMANDA BRAND</span>
                 </>
               ) : (
                 <>
                   SEWING FACTORY<br/>
-                  <span className="text-secondary">AMANDA PREMIUM</span>
+                  <span className="text-secondary">AMANDA BRAND</span>
                 </>
               )}
             </h2>
@@ -287,7 +287,7 @@ export default function Home() {
                 <span>WhatsApp</span>
               </a>
               <a 
-                href="https://t.me/amandapremiumkg" 
+                href="https://t.me/amandabrandkg" 
                 className="inline-flex items-center justify-center space-x-2 bg-white/10 backdrop-blur-sm text-white border-2 border-white/30 px-8 py-4 rounded-lg text-lg font-semibold hover:bg-white/20 transition-all"
                 data-testid="link-telegram"
               >
@@ -578,7 +578,7 @@ export default function Home() {
             <div className="flex flex-col md:flex-row items-center gap-8">
               <img 
                 src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=300" 
-                alt="Amanda Director" 
+                alt="Amanda Brand Director" 
                 className="w-32 h-32 rounded-full object-cover"
               />
               <div className="flex-1 text-center md:text-left">
@@ -639,8 +639,8 @@ export default function Home() {
                   <p className="font-semibold text-lg mb-1">
                     {language === 'ru' ? 'Э-Почта:' : 'Email:'}
                   </p>
-                  <a href="mailto:amanda@amandastyle.com" className="text-xl text-primary hover:text-secondary transition-colors">
-                    amanda@amandastyle.com
+                  <a href="mailto:info@amandabrand.com" className="text-xl text-primary hover:text-secondary transition-colors">
+                    info@amandabrand.com
                   </a>
                 </div>
               </div>
@@ -680,7 +680,7 @@ export default function Home() {
                     </svg>
                   </a>
                   <a 
-                    href="https://instagram.com/amanda.premium" 
+                    href="https://instagram.com/amanda.brand" 
                     className="w-12 h-12 bg-accent/10 hover:bg-accent hover:text-white text-accent rounded-full flex items-center justify-center transition-all"
                     data-testid="social-instagram"
                   >
@@ -689,7 +689,7 @@ export default function Home() {
                     </svg>
                   </a>
                   <a 
-                    href="https://t.me/amandapremium" 
+                    href="https://t.me/amandabrand" 
                     className="w-12 h-12 bg-accent/10 hover:bg-accent hover:text-white text-accent rounded-full flex items-center justify-center transition-all"
                     data-testid="social-telegram"
                   >
@@ -864,7 +864,7 @@ export default function Home() {
               </h4>
               <ul className="space-y-2 text-white/70">
                 <li>+996 557 154 550</li>
-                <li>amanda@amandastyle.com</li>
+                <li>info@amandabrand.com</li>
                 <li className="text-sm">
                   {language === 'ru' 
                     ? 'ул. Абдыкадырова 101,\nБишкек, 720007, КР'
@@ -877,7 +877,7 @@ export default function Home() {
           
           <div className="border-t border-white/20 pt-8 flex flex-col md:flex-row justify-between items-center">
             <p className="text-white/60 text-center md:text-left">
-              &copy; 2024 Amanda Premium. {language === 'ru' ? 'Все права защищены.' : 'All rights reserved.'}
+              &copy; 2024 Amanda Brand. {language === 'ru' ? 'Все права защищены.' : 'All rights reserved.'}
             </p>
             <Link href="/admin" className="text-white/60 hover:text-white text-sm mt-2 md:mt-0" data-testid="link-admin">
               Admin

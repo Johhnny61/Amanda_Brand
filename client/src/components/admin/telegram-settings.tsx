@@ -85,7 +85,7 @@ export function TelegramSettings() {
         },
         body: JSON.stringify({
           chat_id: formData.chatId,
-          text: '🤖 Тестовое сообщение от Amanda Premium\n\nБот успешно настроен и готов к работе!',
+          text: '🤖 Тестовое сообщение от Amanda Brand\n\nБот успешно настроен и готов к работе!',
         }),
       });
       
