@@ -60,7 +60,7 @@ Preferred communication style: Simple, everyday language.
 **API Structure:**
 - RESTful API endpoints under `/api/*`
 - Express middleware for JSON parsing, request logging, and session management
-- Routes defined in `server/routes.ts` with type-safe handlers
+- Routes defined in `api/routes.ts` with type-safe handlers
 
 **Authentication & Authorization:**
 - Session-based authentication using express-session with PostgreSQL session store (connect-pg-simple)
@@ -71,7 +71,7 @@ Preferred communication style: Simple, everyday language.
 - Sessions persist in PostgreSQL to maintain login state across server restarts
 
 **Data Layer:**
-- Storage abstraction in `server/storage.ts` implementing `IStorage` interface
+- Storage abstraction in `api/storage.ts` implementing `IStorage` interface
 - `DatabaseStorage` class handles all database operations
 - Type-safe queries using Drizzle ORM
 - **Database Initialization:** `initializeDefaultContent()` runs on server startup to populate default content for all sections (hero, collections, why_us, production) including text, fonts, colors, and background settings. Only creates missing entries, never overwrites existing data.
