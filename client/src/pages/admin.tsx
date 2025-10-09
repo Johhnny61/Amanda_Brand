@@ -14,7 +14,7 @@ import type { Collection, CatalogRequest, ContactRequest } from "@shared/schema"
 import { apiRequest } from "@/lib/queryClient";
 
 export default function Admin() {
-  const { user, isLoading } = useAuth();
+  const { user, isLoading, isAdmin } = useAuth(true, true); // Require auth AND admin role
   const [, setLocation] = useLocation();
   const [selectedCollection, setSelectedCollection] = useState<Collection | null>(null);
   const [showCollectionForm, setShowCollectionForm] = useState(false);

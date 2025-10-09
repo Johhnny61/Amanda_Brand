@@ -65,13 +65,21 @@ ${request.message ? `💬 <b>Сообщение:</b> ${request.message}` : ''}
 📅 <b>Дата:</b> ${new Date().toLocaleString('ru-RU')}`;
 }
 
-// Auth middleware
+// Auth middleware with additional security checks
 function requireAuth(req: Request, res: Response, next: NextFunction) {
-  if (req.session && req.session.userId) {
-    next();
-  } else {
-    res.status(401).json({ error: 'Unauthorized' });
+  if (!req.session || !req.session.userId) {
+    return res.status(401).json({ error: 'Unauthorized' });
   }
+  
+  // Verify session is not expired and has valid user data
+  if (!req.session.username) {
+    req.session.destroy((err) => {
+      if (err) console.error('Error destroying invalid session:', err);
+    });
+    return res.status(401).json({ error: 'Invalid session' });
+  }
+  
+  next();
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {

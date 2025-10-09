@@ -346,75 +346,9 @@ export default function Home() {
                   </div>
                 </div>
                 <CardContent className="p-6">
-                  <p className="text-muted-foreground mb-6">
+                  <p className="text-muted-foreground">
                     {language === 'ru' ? collection.description : collection.descriptionEn}
                   </p>
-                  
-                  <Form {...catalogForm}>
-                    <form onSubmit={catalogForm.handleSubmit(onCatalogSubmit)} className="space-y-4">
-                      <input type="hidden" {...catalogForm.register('collectionId')} value={collection.id} />
-                      <FormField
-                        control={catalogForm.control}
-                        name="name"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormControl>
-                              <Input 
-                                placeholder={language === 'ru' ? 'Ваше имя' : 'Your name'} 
-                                {...field} 
-                                data-testid={`input-name-${collection.id}`}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={catalogForm.control}
-                        name="phone"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormControl>
-                              <Input 
-                                placeholder={language === 'ru' ? 'Ваш WhatsApp номер' : 'Your WhatsApp number'} 
-                                {...field} 
-                                data-testid={`input-phone-${collection.id}`}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={catalogForm.control}
-                        name="email"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormControl>
-                              <Input 
-                                type="email" 
-                                placeholder={language === 'ru' ? 'Электронная почта' : 'Email address'} 
-                                {...field} 
-                                data-testid={`input-email-${collection.id}`}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <Button 
-                        type="submit" 
-                        className="w-full bg-primary text-white hover:bg-primary/90"
-                        disabled={catalogRequestMutation.isPending}
-                        data-testid={`button-submit-catalog-${collection.id}`}
-                      >
-                        {catalogRequestMutation.isPending 
-                          ? (language === 'ru' ? 'Отправка...' : 'Sending...') 
-                          : (language === 'ru' ? 'Получить каталог' : 'Get Catalog')
-                        }
-                      </Button>
-                    </form>
-                  </Form>
                 </CardContent>
               </Card>
             ))}

@@ -8,19 +8,37 @@ type User = {
   role: string;
 };
 
-export function useAuth(requireAuth: boolean = true) {
+export function useAuth(requireAuth: boolean = true, requireAdmin: boolean = false) {
   const [, setLocation] = useLocation();
 
-  const { data: user, isLoading, error } = useQuery<User>({
+  const { data: user, isLoading, error, refetch } = useQuery<User>({
     queryKey: ['/api/auth/me'],
     retry: false,
+    refetchOnWindowFocus: true,
+    refetchInterval: 5 * 60 * 1000, // Revalidate every 5 minutes
   });
 
   useEffect(() => {
-    if (requireAuth && !isLoading && (error || !user)) {
-      setLocation("/login");
+    if (requireAuth && !isLoading) {
+      // No user or error - redirect to login
+      if (error || !user) {
+        setLocation("/login");
+        return;
+      }
+      
+      // Require admin role but user is not admin
+      if (requireAdmin && user.role !== 'admin') {
+        setLocation("/");
+        return;
+      }
     }
-  }, [requireAuth, isLoading, error, user, setLocation]);
+  }, [requireAuth, requireAdmin, isLoading, error, user, setLocation]);
 
-  return { user, isLoading, isAuthenticated: !!user };
+  return { 
+    user, 
+    isLoading, 
+    isAuthenticated: !!user,
+    isAdmin: user?.role === 'admin',
+    refetch
+  };
 }
