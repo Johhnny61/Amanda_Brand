@@ -249,7 +249,7 @@ export default function Home() {
             {/* Logo */}
             <div className="flex items-center space-x-2">
               <div className="w-12 h-12 bg-primary rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold text-xl">AB</span>
+                <span className="text-white font-bold text-xl">A</span>
               </div>
               <div>
                 <h1 className="text-xl font-bold text-primary">AMANDA</h1>
