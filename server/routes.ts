@@ -1,10 +1,11 @@
-import type { Express } from "express";
+import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { 
   insertCollectionSchema, insertCatalogRequestSchema, insertContactRequestSchema,
   insertSiteContentSchema, insertTelegramSettingsSchema
 } from "@shared/schema";
+import bcrypt from "bcrypt";
 
 // Telegram Bot functionality
 async function sendToTelegram(message: string) {
@@ -64,8 +65,76 @@ ${request.message ? `💬 <b>Сообщение:</b> ${request.message}` : ''}
 📅 <b>Дата:</b> ${new Date().toLocaleString('ru-RU')}`;
 }
 
+// Auth middleware
+function requireAuth(req: Request, res: Response, next: NextFunction) {
+  if (req.session && req.session.userId) {
+    next();
+  } else {
+    res.status(401).json({ error: 'Unauthorized' });
+  }
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
   
+  // Auth API
+  app.post('/api/auth/login', async (req, res) => {
+    try {
+      const { username, password } = req.body;
+      
+      if (!username || !password) {
+        return res.status(400).json({ error: 'Username and password required' });
+      }
+
+      const user = await storage.getUserByUsername(username);
+      
+      if (!user) {
+        return res.status(401).json({ error: 'Invalid credentials' });
+      }
+
+      const isPasswordValid = await bcrypt.compare(password, user.password);
+      
+      if (!isPasswordValid) {
+        return res.status(401).json({ error: 'Invalid credentials' });
+      }
+
+      req.session.userId = user.id;
+      req.session.username = user.username;
+      
+      res.json({ 
+        id: user.id, 
+        username: user.username,
+        role: user.role 
+      });
+    } catch (error) {
+      console.error('Error logging in:', error);
+      res.status(500).json({ error: 'Failed to login' });
+    }
+  });
+
+  app.post('/api/auth/logout', async (req, res) => {
+    req.session.destroy((err) => {
+      if (err) {
+        console.error('Error destroying session:', err);
+        return res.status(500).json({ error: 'Failed to logout' });
+      }
+      res.json({ success: true });
+    });
+  });
+
+  app.get('/api/auth/me', async (req, res) => {
+    if (req.session && req.session.userId) {
+      const user = await storage.getUser(req.session.userId);
+      if (user) {
+        return res.json({ 
+          id: user.id, 
+          username: user.username,
+          role: user.role 
+        });
+      }
+    }
+    res.status(401).json({ error: 'Not authenticated' });
+  });
+
   // Collections API
   app.get('/api/collections', async (req, res) => {
     try {
@@ -90,7 +159,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/collections', async (req, res) => {
+  app.post('/api/collections', requireAuth, async (req, res) => {
     try {
       const validatedData = insertCollectionSchema.parse(req.body);
       const collection = await storage.createCollection(validatedData);
@@ -101,7 +170,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put('/api/collections/:id', async (req, res) => {
+  app.put('/api/collections/:id', requireAuth, async (req, res) => {
     try {
       const validatedData = insertCollectionSchema.partial().parse(req.body);
       const collection = await storage.updateCollection(req.params.id, validatedData);
@@ -112,7 +181,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete('/api/collections/:id', async (req, res) => {
+  app.delete('/api/collections/:id', requireAuth, async (req, res) => {
     try {
       await storage.deleteCollection(req.params.id);
       res.status(204).send();
@@ -123,7 +192,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Catalog Requests API
-  app.get('/api/catalog-requests', async (req, res) => {
+  app.get('/api/catalog-requests', requireAuth, async (req, res) => {
     try {
       const requests = await storage.getCatalogRequests();
       res.json(requests);
@@ -159,7 +228,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Contact Requests API
-  app.get('/api/contact-requests', async (req, res) => {
+  app.get('/api/contact-requests', requireAuth, async (req, res) => {
     try {
       const requests = await storage.getContactRequests();
       res.json(requests);
@@ -209,7 +278,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/site-content', async (req, res) => {
+  app.post('/api/site-content', requireAuth, async (req, res) => {
     try {
       const validatedData = insertSiteContentSchema.parse(req.body);
       const content = await storage.createOrUpdateSiteContent(validatedData);
@@ -237,7 +306,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/telegram-settings', async (req, res) => {
+  app.post('/api/telegram-settings', requireAuth, async (req, res) => {
     try {
       const validatedData = insertTelegramSettingsSchema.parse(req.body);
       const settings = await storage.updateTelegramSettings(validatedData);

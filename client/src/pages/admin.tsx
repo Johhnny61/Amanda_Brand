@@ -1,16 +1,21 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Plus, Edit, Trash2, Settings, FileText, Database } from "lucide-react";
+import { Plus, Edit, Trash2, Settings, FileText, Database, LogOut } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/use-auth";
 import { CollectionForm } from "@/components/admin/collection-form";
 import { TelegramSettings } from "@/components/admin/telegram-settings";
 import { ContentEditor } from "@/components/admin/content-editor";
 import type { Collection, CatalogRequest, ContactRequest } from "@shared/schema";
+import { apiRequest } from "@/lib/queryClient";
 
 export default function Admin() {
+  const { user, isLoading } = useAuth();
+  const [, setLocation] = useLocation();
   const [selectedCollection, setSelectedCollection] = useState<Collection | null>(null);
   const [showCollectionForm, setShowCollectionForm] = useState(false);
   const { toast } = useToast();
@@ -59,12 +64,53 @@ export default function Admin() {
     }
   };
 
+  const handleLogout = async () => {
+    try {
+      await apiRequest('POST', '/api/auth/logout', {});
+      
+      // Clear all cached data including auth
+      queryClient.clear();
+      
+      toast({ title: "Вы вышли из системы" });
+      setLocation('/login');
+    } catch (error) {
+      toast({ 
+        title: "Ошибка", 
+        description: "Не удалось выйти",
+        variant: "destructive"
+      });
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-2xl text-muted-foreground">Загрузка...</div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background p-4">
       <div className="max-w-7xl mx-auto">
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold text-primary mb-2">Админ-панель Amanda Brand</h1>
-          <p className="text-muted-foreground">Управление контентом и настройками сайта</p>
+        <div className="mb-8 flex justify-between items-center">
+          <div>
+            <h1 className="text-4xl font-bold text-primary mb-2">Админ-панель Amanda Brand</h1>
+            <p className="text-muted-foreground">Управление контентом и настройками сайта</p>
+          </div>
+          <div className="flex items-center gap-4">
+            <span className="text-sm text-muted-foreground">
+              {user?.username}
+            </span>
+            <Button 
+              variant="outline" 
+              onClick={handleLogout}
+              data-testid="button-logout"
+            >
+              <LogOut className="w-4 h-4 mr-2" />
+              Выход
+            </Button>
+          </div>
         </div>
 
         <Tabs defaultValue="collections" className="space-y-6">
