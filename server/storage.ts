@@ -49,10 +49,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createCollection(collection: InsertCollection): Promise<Collection> {
-    const [newCollection] = await db.insert(collections).values({
-      ...collection,
-      images: collection.images || []
-    }).returning();
+    const [newCollection] = await db.insert(collections).values(collection as any).returning();
     return newCollection;
   }
 

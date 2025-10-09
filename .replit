@@ -44,3 +44,6 @@ author = "agent"
 task = "shell.exec"
 args = "npm run dev"
 waitForPort = 5000
+
+[objectStorage]
+defaultBucketID = "replit-objstore-16636972-3003-4227-844a-89c7bfd3b219"
