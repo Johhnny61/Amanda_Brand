@@ -10,6 +10,10 @@ This is a full-stack web application for a sewing factory (Amanda Brand) with a 
 - External Integrations: Telegram Bot API for notifications
 
 **Recent Updates (Oct 2025):**
+- Fixed critical deployment bug: Removed `process.exit(0)` from init-admin.ts that was terminating the server process prematurely
+- Removed all health check endpoints (not needed for this project)
+- Fixed server.listen configuration: removed `reusePort` option for better production compatibility
+- Cleaned up duplicate process management code
 - Fixed critical bug: Section backgrounds (color/image) now properly apply from admin panel changes
 - Implemented database initialization system that populates all sections with default content and style settings on server startup
 - Added conditional CSS class application to prevent Tailwind classes from overriding custom background styles
