@@ -83,7 +83,7 @@ async function startServer() {
   await initializeDefaultAdmin();
 
   // Add health check endpoint for deployment
-  app.get("/", (_req, res) => {
+  app.get("/api/health", (_req, res) => {
     res.status(200).json({ status: "OK" });
   });
 
@@ -112,31 +112,50 @@ async function startServer() {
   // It is the only port that is not firewalled.
   const port = parseInt(process.env.PORT || "5000", 10);
   
-  return new Promise<void>((resolve) => {
+  return new Promise<typeof server>((resolve) => {
     server.listen({
       port,
       host: "0.0.0.0",
       reusePort: true,
     }, () => {
       log(`serving on port ${port}`);
-      resolve();
+      resolve(server);
     });
   });
 }
 
-// Start server without top-level await to prevent process exit
-startServer().catch((err) => {
+// Start server and keep process alive
+let httpServer: any;
+
+startServer().then((server) => {
+  httpServer = server;
+  console.log('Server started successfully');
+}).catch((err) => {
   console.error("Failed to start server:", err);
   process.exit(1);
 });
 
-// Keep process alive and handle graceful shutdown
+// Handle graceful shutdown
 process.on('SIGTERM', () => {
   console.log('SIGTERM received, shutting down gracefully');
-  process.exit(0);
+  if (httpServer) {
+    httpServer.close(() => {
+      console.log('Server closed');
+      process.exit(0);
+    });
+  } else {
+    process.exit(0);
+  }
 });
 
 process.on('SIGINT', () => {
   console.log('SIGINT received, shutting down gracefully');
-  process.exit(0);
+  if (httpServer) {
+    httpServer.close(() => {
+      console.log('Server closed');
+      process.exit(0);
+    });
+  } else {
+    process.exit(0);
+  }
 });

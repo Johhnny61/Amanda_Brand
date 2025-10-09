@@ -13,7 +13,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import type { Collection } from "@shared/schema";
+import type { Collection, SiteContent } from "@shared/schema";
 
 const catalogRequestSchema = z.object({
   name: z.string().min(1, "Имя обязательно"),
@@ -40,6 +40,70 @@ export default function Home() {
   const { data: collections = [] } = useQuery<Collection[]>({
     queryKey: ['/api/collections'],
   });
+
+  const { data: siteContent = [] } = useQuery<SiteContent[]>({
+    queryKey: ['/api/site-content'],
+  });
+
+  const getContent = (key: string) => {
+    const content = siteContent.find(item => item.key === key);
+    return content ? (language === 'ru' ? content.contentRu : content.contentEn) : '';
+  };
+
+  const getSectionStyle = (key: string) => {
+    const content = siteContent.find(item => item.key === key);
+    if (!content || !content.backgroundType || content.backgroundType === 'none') {
+      return {};
+    }
+
+    const style: React.CSSProperties = {};
+    
+    if (content.backgroundType === 'color' && content.backgroundColor) {
+      style.backgroundColor = content.backgroundColor;
+    } else if (content.backgroundType === 'image' && content.backgroundImage) {
+      style.backgroundImage = `url(${content.backgroundImage})`;
+      style.backgroundSize = 'cover';
+      style.backgroundPosition = 'center';
+    }
+
+    if (content.backgroundOpacity && parseInt(content.backgroundOpacity) < 100) {
+      const opacity = parseInt(content.backgroundOpacity) / 100;
+      style.position = 'relative';
+    }
+
+    if (content.backgroundBlur && parseInt(content.backgroundBlur) > 0) {
+      style.position = 'relative';
+    }
+
+    return style;
+  };
+
+  const getSectionOverlay = (key: string) => {
+    const content = siteContent.find(item => item.key === key);
+    if (!content || !content.backgroundType || content.backgroundType === 'none') {
+      return null;
+    }
+
+    const hasOverlay = (content.backgroundOpacity && parseInt(content.backgroundOpacity) < 100) ||
+                       (content.backgroundBlur && parseInt(content.backgroundBlur) > 0);
+    
+    if (!hasOverlay) return null;
+
+    const blur = content.backgroundBlur ? parseInt(content.backgroundBlur) : 0;
+    const opacityPercent = content.backgroundOpacity ? parseInt(content.backgroundOpacity) : 100;
+    const darkenAmount = (100 - opacityPercent) / 100;
+
+    return (
+      <div 
+        className="absolute inset-0 z-0" 
+        style={{
+          backgroundColor: `rgba(0, 0, 0, ${darkenAmount})`,
+          backdropFilter: blur > 0 ? `blur(${blur}px)` : 'none',
+          pointerEvents: 'none'
+        }}
+      />
+    );
+  };
 
   const catalogRequestMutation = useMutation({
     mutationFn: async (data: z.infer<typeof catalogRequestSchema>) => {
@@ -237,7 +301,7 @@ export default function Home() {
       </header>
 
       {/* Hero Section */}
-      <section id="about" className="relative pt-24 pb-16 md:pt-32 md:pb-24 overflow-hidden">
+      <section id="about" className="relative pt-24 pb-16 md:pt-32 md:pb-24 overflow-hidden" style={getSectionStyle('hero.title')}>
         <div className="absolute inset-0">
           <img 
             src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&h=1200" 
@@ -245,12 +309,13 @@ export default function Home() {
             className="w-full h-full object-cover"
           />
           <div className="absolute inset-0 hero-gradient"></div>
+          {getSectionOverlay('hero.title')}
         </div>
         
         <div className="container mx-auto px-4 relative z-10">
           <div className="max-w-4xl animate-fade-in">
             <h2 className="text-4xl md:text-6xl font-bold text-white mb-6 leading-tight">
-              {language === 'ru' ? (
+              {getContent('hero.title') || (language === 'ru' ? (
                 <>
                   ШВЕЙНАЯ ФАБРИКА<br/>
                   <span className="text-secondary">AMANDA BRAND</span>
@@ -260,19 +325,19 @@ export default function Home() {
                   SEWING FACTORY<br/>
                   <span className="text-secondary">AMANDA BRAND</span>
                 </>
-              )}
+              ))}
             </h2>
             <p className="text-xl md:text-2xl text-white/90 mb-8 leading-relaxed">
-              {language === 'ru' 
+              {getContent('hero.subtitle') || (language === 'ru' 
                 ? 'Первое интеллектуальное швейное предприятие в Кыргызстане и Центральной Азии, предлагающее полный цикл производства одежды под ключ.'
                 : 'The first intelligent sewing enterprise in Kyrgyzstan and Central Asia, offering a complete cycle of clothing production turnkey.'
-              }
+              )}
             </p>
             <p className="text-lg text-white/80 mb-12 max-w-3xl">
-              {language === 'ru'
+              {getContent('hero.description') || (language === 'ru'
                 ? 'Занимаемся оптовым пошивом одежды (рубашки, блузки и платья) под ключ под бренд для селлеров маркетплейсов, для брендов одежды, а также для магазинов одежды и школ.'
                 : 'We engage in wholesale clothing manufacturing (shirts, blouses, and dresses) turnkey under brand for marketplace sellers, clothing brands, as well as for clothing stores and schools.'
-              }
+              )}
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4 animate-slide-up">

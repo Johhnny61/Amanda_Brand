@@ -39,6 +39,11 @@ export const siteContent = pgTable("site_content", {
   key: text("key").notNull().unique(),
   contentRu: text("content_ru").notNull(),
   contentEn: text("content_en").notNull(),
+  backgroundType: text("background_type"),
+  backgroundColor: text("background_color"),
+  backgroundImage: text("background_image"),
+  backgroundOpacity: text("background_opacity"),
+  backgroundBlur: text("background_blur"),
   updatedAt: timestamp("updated_at").notNull().default(sql`now()`)
 });
 

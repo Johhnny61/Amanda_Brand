@@ -7,18 +7,25 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Slider } from "@/components/ui/slider";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { Save, Edit, Globe, FileText } from 'lucide-react';
+import { Save, Edit, Globe, FileText, Palette, Image as ImageIcon } from 'lucide-react';
 import type { SiteContent } from '@shared/schema';
 
 const contentSchema = z.object({
   key: z.string().min(1, "Ключ обязателен"),
   contentRu: z.string().min(1, "Контент на русском обязателен"),
   contentEn: z.string().min(1, "Контент на английском обязателен"),
+  backgroundType: z.enum(['color', 'image', 'none']).optional(),
+  backgroundColor: z.string().optional(),
+  backgroundImage: z.string().optional(),
+  backgroundOpacity: z.string().optional(),
+  backgroundBlur: z.string().optional(),
 });
 
 const contentKeys = [
@@ -118,6 +125,11 @@ export function ContentEditor() {
       key: '',
       contentRu: '',
       contentEn: '',
+      backgroundType: 'none',
+      backgroundColor: '#ffffff',
+      backgroundImage: '',
+      backgroundOpacity: '100',
+      backgroundBlur: '0',
     },
   });
 
@@ -150,6 +162,11 @@ export function ContentEditor() {
       key: contentKey,
       contentRu: existing?.contentRu || '',
       contentEn: existing?.contentEn || '',
+      backgroundType: (existing?.backgroundType as 'color' | 'image' | 'none') || 'none',
+      backgroundColor: existing?.backgroundColor || '#ffffff',
+      backgroundImage: existing?.backgroundImage || '',
+      backgroundOpacity: existing?.backgroundOpacity || '100',
+      backgroundBlur: existing?.backgroundBlur || '0',
     });
 
     setIsDialogOpen(true);
@@ -233,7 +250,7 @@ export function ContentEditor() {
               <input type="hidden" {...form.register('key')} />
               
               <Tabs defaultValue="ru" className="w-full">
-                <TabsList className="grid w-full grid-cols-2">
+                <TabsList className="grid w-full grid-cols-3">
                   <TabsTrigger value="ru" className="flex items-center space-x-2">
                     <Globe className="w-4 h-4" />
                     <span>Русский</span>
@@ -241,6 +258,10 @@ export function ContentEditor() {
                   <TabsTrigger value="en" className="flex items-center space-x-2">
                     <Globe className="w-4 h-4" />
                     <span>English</span>
+                  </TabsTrigger>
+                  <TabsTrigger value="background" className="flex items-center space-x-2">
+                    <Palette className="w-4 h-4" />
+                    <span>Фон</span>
                   </TabsTrigger>
                 </TabsList>
                 
@@ -296,6 +317,116 @@ export function ContentEditor() {
                       </FormItem>
                     )}
                   />
+                </TabsContent>
+                
+                <TabsContent value="background" className="space-y-4 mt-4">
+                  <FormField
+                    control={form.control}
+                    name="backgroundType"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Тип фона</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value}>
+                          <FormControl>
+                            <SelectTrigger data-testid="select-background-type">
+                              <SelectValue placeholder="Выберите тип фона" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="none">Без фона</SelectItem>
+                            <SelectItem value="color">Цвет</SelectItem>
+                            <SelectItem value="image">Изображение</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  {form.watch('backgroundType') === 'color' && (
+                    <FormField
+                      control={form.control}
+                      name="backgroundColor"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Цвет фона</FormLabel>
+                          <div className="flex gap-2 items-center">
+                            <FormControl>
+                              <Input type="color" {...field} className="w-20 h-10" data-testid="input-background-color" />
+                            </FormControl>
+                            <Input {...field} placeholder="#ffffff" className="flex-1" data-testid="input-background-color-hex" />
+                          </div>
+                          <FormDescription>Выберите цвет фона для секции</FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  )}
+
+                  {form.watch('backgroundType') === 'image' && (
+                    <FormField
+                      control={form.control}
+                      name="backgroundImage"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>URL изображения</FormLabel>
+                          <FormControl>
+                            <Input {...field} placeholder="https://example.com/image.jpg" data-testid="input-background-image" />
+                          </FormControl>
+                          <FormDescription>Укажите URL изображения для фона</FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  )}
+
+                  {form.watch('backgroundType') !== 'none' && (
+                    <>
+                      <FormField
+                        control={form.control}
+                        name="backgroundOpacity"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Прозрачность затемнения: {field.value}%</FormLabel>
+                            <FormControl>
+                              <Slider
+                                min={0}
+                                max={100}
+                                step={5}
+                                value={[parseInt(field.value || '100')]}
+                                onValueChange={(vals) => field.onChange(vals[0].toString())}
+                                data-testid="slider-background-opacity"
+                              />
+                            </FormControl>
+                            <FormDescription>Регулируйте затемнение фона (0% - прозрачно, 100% - полностью)</FormDescription>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name="backgroundBlur"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Размытие: {field.value}px</FormLabel>
+                            <FormControl>
+                              <Slider
+                                min={0}
+                                max={50}
+                                step={2}
+                                value={[parseInt(field.value || '0')]}
+                                onValueChange={(vals) => field.onChange(vals[0].toString())}
+                                data-testid="slider-background-blur"
+                              />
+                            </FormControl>
+                            <FormDescription>Регулируйте размытие фона</FormDescription>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </>
+                  )}
                 </TabsContent>
               </Tabs>
 
