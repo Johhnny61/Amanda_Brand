@@ -11,6 +11,8 @@ This is a full-stack web application for a sewing factory (Amanda Brand) with a 
 
 **Recent Updates (Oct 2025):**
 - Fixed critical deployment bug: Removed `process.exit(0)` from init-admin.ts that was terminating the server process prematurely
+- Fixed authentication in production: Changed cookie `secure` setting to `false` to allow cookies over HTTP (Replit deployment compatibility)
+- Added detailed logging for login and session management (`[LOGIN]` and `[AUTH/ME]` prefixes)
 - Removed all health check endpoints (not needed for this project)
 - Fixed server.listen configuration: removed `reusePort` option for better production compatibility
 - Cleaned up duplicate process management code

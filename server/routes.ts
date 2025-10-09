@@ -80,6 +80,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { username, password } = req.body;
       
+      console.log('[LOGIN] Attempt for username:', username);
+      
       if (!username || !password) {
         return res.status(400).json({ error: 'Username and password required' });
       }
@@ -87,17 +89,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const user = await storage.getUserByUsername(username);
       
       if (!user) {
+        console.log('[LOGIN] User not found:', username);
         return res.status(401).json({ error: 'Invalid credentials' });
       }
 
       const isPasswordValid = await bcrypt.compare(password, user.password);
       
       if (!isPasswordValid) {
+        console.log('[LOGIN] Invalid password for user:', username);
         return res.status(401).json({ error: 'Invalid credentials' });
       }
 
       req.session.userId = user.id;
       req.session.username = user.username;
+      
+      console.log('[LOGIN] Success! User ID:', user.id, 'Session ID:', req.sessionID);
       
       res.json({ 
         id: user.id, 
@@ -105,7 +111,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         role: user.role 
       });
     } catch (error) {
-      console.error('Error logging in:', error);
+      console.error('[LOGIN] Error:', error);
       res.status(500).json({ error: 'Failed to login' });
     }
   });
@@ -121,15 +127,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.get('/api/auth/me', async (req, res) => {
+    console.log('[AUTH/ME] Session check - Session ID:', req.sessionID, 'User ID:', req.session?.userId);
+    
     if (req.session && req.session.userId) {
       const user = await storage.getUser(req.session.userId);
       if (user) {
+        console.log('[AUTH/ME] User found:', user.username);
         return res.json({ 
           id: user.id, 
           username: user.username,
           role: user.role 
         });
       }
+      console.log('[AUTH/ME] User not found for ID:', req.session.userId);
+    } else {
+      console.log('[AUTH/ME] No session or userId');
     }
     res.status(401).json({ error: 'Not authenticated' });
   });
