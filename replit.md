@@ -1,6 +1,6 @@
 # Overview
 
-This is a full-stack web application for a sewing factory (Amanda Brand) with a bilingual (Russian/English) public-facing website and an admin dashboard. The application allows visitors to browse collections, request catalogs, and contact the business. Administrators can manage collections, view requests, configure Telegram notifications, and edit site content dynamically.
+This is a full-stack web application for a sewing factory (Amanda Brand) with a bilingual (Russian/English) public-facing website and an admin dashboard. The application allows visitors to browse collections, request catalogs, and contact the business. Administrators can manage collections, view requests, configure Telegram notifications, and edit site content dynamically including section backgrounds (colors/images with opacity and blur effects).
 
 **Tech Stack:**
 - Frontend: React with TypeScript, Vite, Wouter (routing), TanStack Query, shadcn/ui components, Tailwind CSS
@@ -8,6 +8,12 @@ This is a full-stack web application for a sewing factory (Amanda Brand) with a 
 - Database: PostgreSQL via Drizzle ORM with Neon serverless
 - Authentication: Session-based with bcrypt password hashing
 - External Integrations: Telegram Bot API for notifications
+
+**Recent Updates (Oct 2025):**
+- Fixed critical bug: Section backgrounds (color/image) now properly apply from admin panel changes
+- Implemented database initialization system that populates all sections with default content and style settings on server startup
+- Added conditional CSS class application to prevent Tailwind classes from overriding custom background styles
+- All sections (hero, collections, why_us, production) now support customizable backgrounds via admin panel
 
 # User Preferences
 
@@ -57,6 +63,7 @@ Preferred communication style: Simple, everyday language.
 - Storage abstraction in `server/storage.ts` implementing `IStorage` interface
 - `DatabaseStorage` class handles all database operations
 - Type-safe queries using Drizzle ORM
+- **Database Initialization:** `initializeDefaultContent()` runs on server startup to populate default content for all sections (hero, collections, why_us, production) including text, fonts, colors, and background settings. Only creates missing entries, never overwrites existing data.
 
 **Key Endpoints:**
 - `/api/collections` - CRUD for product collections
