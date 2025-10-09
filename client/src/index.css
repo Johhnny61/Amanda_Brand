@@ -1,0 +1,166 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@600;700;800&family=Playfair+Display:wght@600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: hsl(210, 40%, 98%);
+  --foreground: hsl(215, 25%, 15%);
+  --card: hsl(0, 0%, 100%);
+  --card-foreground: hsl(215, 25%, 15%);
+  --popover: hsl(0, 0%, 100%);
+  --popover-foreground: hsl(215, 25%, 15%);
+  --primary: hsl(215, 25%, 15%);
+  --primary-foreground: hsl(0, 0%, 100%);
+  --secondary: hsl(43, 65%, 52%);
+  --secondary-foreground: hsl(215, 25%, 15%);
+  --muted: hsl(214, 32%, 95%);
+  --muted-foreground: hsl(215, 16%, 47%);
+  --accent: hsl(0, 75%, 70%);
+  --accent-foreground: hsl(0, 0%, 100%);
+  --destructive: hsl(0, 84%, 60%);
+  --destructive-foreground: hsl(0, 0%, 100%);
+  --border: hsl(214, 32%, 91%);
+  --input: hsl(214, 32%, 91%);
+  --ring: hsl(215, 25%, 15%);
+  --chart-1: hsl(215, 25%, 15%);
+  --chart-2: hsl(43, 65%, 52%);
+  --chart-3: hsl(0, 75%, 70%);
+  --chart-4: hsl(147, 78%, 42%);
+  --chart-5: hsl(262, 83%, 58%);
+  --sidebar: hsl(214, 32%, 95%);
+  --sidebar-foreground: hsl(215, 25%, 15%);
+  --sidebar-primary: hsl(215, 25%, 15%);
+  --sidebar-primary-foreground: hsl(0, 0%, 100%);
+  --sidebar-accent: hsl(214, 32%, 95%);
+  --sidebar-accent-foreground: hsl(215, 25%, 15%);
+  --sidebar-border: hsl(214, 32%, 91%);
+  --sidebar-ring: hsl(215, 25%, 15%);
+  --font-sans: 'Inter', sans-serif;
+  --font-heading: 'Montserrat', sans-serif;
+  --font-serif: 'Playfair Display', serif;
+  --radius: 0.75rem;
+}
+
+.dark {
+  --background: hsl(215, 25%, 15%);
+  --foreground: hsl(0, 0%, 95%);
+  --card: hsl(215, 25%, 18%);
+  --card-foreground: hsl(0, 0%, 95%);
+  --popover: hsl(215, 25%, 18%);
+  --popover-foreground: hsl(0, 0%, 95%);
+  --primary: hsl(43, 65%, 52%);
+  --primary-foreground: hsl(215, 25%, 15%);
+  --secondary: hsl(215, 25%, 25%);
+  --secondary-foreground: hsl(0, 0%, 95%);
+  --muted: hsl(215, 25%, 22%);
+  --muted-foreground: hsl(215, 16%, 65%);
+  --accent: hsl(0, 75%, 70%);
+  --accent-foreground: hsl(215, 25%, 15%);
+  --destructive: hsl(0, 84%, 60%);
+  --destructive-foreground: hsl(0, 0%, 100%);
+  --border: hsl(215, 25%, 25%);
+  --input: hsl(215, 25%, 25%);
+  --ring: hsl(43, 65%, 52%);
+  --sidebar: hsl(215, 25%, 18%);
+  --sidebar-foreground: hsl(0, 0%, 95%);
+  --sidebar-primary: hsl(43, 65%, 52%);
+  --sidebar-primary-foreground: hsl(215, 25%, 15%);
+  --sidebar-accent: hsl(215, 25%, 25%);
+  --sidebar-accent-foreground: hsl(0, 0%, 95%);
+  --sidebar-border: hsl(215, 25%, 25%);
+  --sidebar-ring: hsl(43, 65%, 52%);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-heading;
+  }
+}
+
+@layer components {
+  .hero-gradient {
+    background: linear-gradient(135deg, hsl(215, 25%, 15%) 0%, hsl(215, 25%, 25%) 100%);
+  }
+  
+  .text-gradient {
+    background: linear-gradient(135deg, hsl(215, 25%, 15%) 0%, hsl(43, 65%, 52%) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  
+  .collection-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  
+  .collection-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  }
+
+  .modal-overlay {
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(8px);
+  }
+
+  .stat-number {
+    font-family: var(--font-serif);
+  }
+}
+
+@layer utilities {
+  .animate-fade-in {
+    animation: fade-in 0.5s ease-in-out;
+  }
+
+  .animate-slide-up {
+    animation: slide-up 0.6s ease-out;
+  }
+
+  .animate-bounce-subtle {
+    animation: bounce-subtle 2s infinite;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bounce-subtle {
+  0%, 20%, 50%, 80%, 100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-10px);
+  }
+  60% {
+    transform: translateY(-5px);
+  }
+}

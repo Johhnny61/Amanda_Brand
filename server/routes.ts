@@ -1,0 +1,308 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { 
+  insertCollectionSchema, insertCatalogRequestSchema, insertContactRequestSchema,
+  insertSiteContentSchema, insertTelegramSettingsSchema
+} from "@shared/schema";
+
+// Telegram Bot functionality
+async function sendToTelegram(message: string) {
+  try {
+    const telegramSettings = await storage.getTelegramSettings();
+    if (!telegramSettings) {
+      console.error("Telegram settings not configured");
+      return;
+    }
+
+    const { botToken, chatId } = telegramSettings;
+    const telegramUrl = `https://api.telegram.org/bot${botToken}/sendMessage`;
+
+    const response = await fetch(telegramUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        chat_id: chatId,
+        text: message,
+        parse_mode: 'HTML'
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error(`Telegram API error: ${response.status}`);
+    }
+
+    const result = await response.json();
+    console.log('Message sent to Telegram:', result);
+  } catch (error) {
+    console.error('Error sending to Telegram:', error);
+  }
+}
+
+function formatCatalogRequestMessage(request: any, collectionName?: string) {
+  return `🆕 <b>Новая заявка на каталог</b>
+
+📚 <b>Коллекция:</b> ${collectionName || 'Общий каталог'}
+👤 <b>Имя:</b> ${request.name}
+📱 <b>Телефон:</b> ${request.phone}
+📧 <b>Email:</b> ${request.email}
+${request.message ? `💬 <b>Сообщение:</b> ${request.message}` : ''}
+
+📅 <b>Дата:</b> ${new Date().toLocaleString('ru-RU')}`;
+}
+
+function formatContactMessage(request: any) {
+  return `📞 <b>Новое обращение</b>
+
+👤 <b>Имя:</b> ${request.name}
+📱 <b>Телефон:</b> ${request.phone}
+📧 <b>Email:</b> ${request.email}
+${request.message ? `💬 <b>Сообщение:</b> ${request.message}` : ''}
+
+📅 <b>Дата:</b> ${new Date().toLocaleString('ru-RU')}`;
+}
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  
+  // Collections API
+  app.get('/api/collections', async (req, res) => {
+    try {
+      const collections = await storage.getCollections();
+      res.json(collections);
+    } catch (error) {
+      console.error('Error getting collections:', error);
+      res.status(500).json({ error: 'Failed to get collections' });
+    }
+  });
+
+  app.get('/api/collections/:id', async (req, res) => {
+    try {
+      const collection = await storage.getCollection(req.params.id);
+      if (!collection) {
+        return res.status(404).json({ error: 'Collection not found' });
+      }
+      res.json(collection);
+    } catch (error) {
+      console.error('Error getting collection:', error);
+      res.status(500).json({ error: 'Failed to get collection' });
+    }
+  });
+
+  app.post('/api/collections', async (req, res) => {
+    try {
+      const validatedData = insertCollectionSchema.parse(req.body);
+      const collection = await storage.createCollection(validatedData);
+      res.status(201).json(collection);
+    } catch (error) {
+      console.error('Error creating collection:', error);
+      res.status(400).json({ error: 'Invalid collection data' });
+    }
+  });
+
+  app.put('/api/collections/:id', async (req, res) => {
+    try {
+      const validatedData = insertCollectionSchema.partial().parse(req.body);
+      const collection = await storage.updateCollection(req.params.id, validatedData);
+      res.json(collection);
+    } catch (error) {
+      console.error('Error updating collection:', error);
+      res.status(400).json({ error: 'Invalid collection data' });
+    }
+  });
+
+  app.delete('/api/collections/:id', async (req, res) => {
+    try {
+      await storage.deleteCollection(req.params.id);
+      res.status(204).send();
+    } catch (error) {
+      console.error('Error deleting collection:', error);
+      res.status(500).json({ error: 'Failed to delete collection' });
+    }
+  });
+
+  // Catalog Requests API
+  app.get('/api/catalog-requests', async (req, res) => {
+    try {
+      const requests = await storage.getCatalogRequests();
+      res.json(requests);
+    } catch (error) {
+      console.error('Error getting catalog requests:', error);
+      res.status(500).json({ error: 'Failed to get catalog requests' });
+    }
+  });
+
+  app.post('/api/catalog-requests', async (req, res) => {
+    try {
+      const validatedData = insertCatalogRequestSchema.parse(req.body);
+      const request = await storage.createCatalogRequest(validatedData);
+      
+      // Get collection name for Telegram message
+      let collectionName = 'Общий каталог';
+      if (validatedData.collectionId) {
+        const collection = await storage.getCollection(validatedData.collectionId);
+        if (collection) {
+          collectionName = collection.name;
+        }
+      }
+
+      // Send to Telegram
+      const telegramMessage = formatCatalogRequestMessage(validatedData, collectionName);
+      await sendToTelegram(telegramMessage);
+
+      res.status(201).json(request);
+    } catch (error) {
+      console.error('Error creating catalog request:', error);
+      res.status(400).json({ error: 'Invalid request data' });
+    }
+  });
+
+  // Contact Requests API
+  app.get('/api/contact-requests', async (req, res) => {
+    try {
+      const requests = await storage.getContactRequests();
+      res.json(requests);
+    } catch (error) {
+      console.error('Error getting contact requests:', error);
+      res.status(500).json({ error: 'Failed to get contact requests' });
+    }
+  });
+
+  app.post('/api/contact-requests', async (req, res) => {
+    try {
+      const validatedData = insertContactRequestSchema.parse(req.body);
+      const request = await storage.createContactRequest(validatedData);
+      
+      // Send to Telegram
+      const telegramMessage = formatContactMessage(validatedData);
+      await sendToTelegram(telegramMessage);
+
+      res.status(201).json(request);
+    } catch (error) {
+      console.error('Error creating contact request:', error);
+      res.status(400).json({ error: 'Invalid request data' });
+    }
+  });
+
+  // Site Content API
+  app.get('/api/site-content', async (req, res) => {
+    try {
+      const content = await storage.getSiteContent();
+      res.json(content);
+    } catch (error) {
+      console.error('Error getting site content:', error);
+      res.status(500).json({ error: 'Failed to get site content' });
+    }
+  });
+
+  app.get('/api/site-content/:key', async (req, res) => {
+    try {
+      const content = await storage.getSiteContentByKey(req.params.key);
+      if (!content) {
+        return res.status(404).json({ error: 'Content not found' });
+      }
+      res.json(content);
+    } catch (error) {
+      console.error('Error getting site content:', error);
+      res.status(500).json({ error: 'Failed to get site content' });
+    }
+  });
+
+  app.post('/api/site-content', async (req, res) => {
+    try {
+      const validatedData = insertSiteContentSchema.parse(req.body);
+      const content = await storage.createOrUpdateSiteContent(validatedData);
+      res.json(content);
+    } catch (error) {
+      console.error('Error updating site content:', error);
+      res.status(400).json({ error: 'Invalid content data' });
+    }
+  });
+
+  // Telegram Settings API
+  app.get('/api/telegram-settings', async (req, res) => {
+    try {
+      const settings = await storage.getTelegramSettings();
+      // Don't expose bot token in response
+      if (settings) {
+        const { botToken, ...safeSettings } = settings;
+        res.json({ ...safeSettings, hasBotToken: !!botToken });
+      } else {
+        res.json(null);
+      }
+    } catch (error) {
+      console.error('Error getting telegram settings:', error);
+      res.status(500).json({ error: 'Failed to get telegram settings' });
+    }
+  });
+
+  app.post('/api/telegram-settings', async (req, res) => {
+    try {
+      const validatedData = insertTelegramSettingsSchema.parse(req.body);
+      const settings = await storage.updateTelegramSettings(validatedData);
+      const { botToken, ...safeSettings } = settings;
+      res.json({ ...safeSettings, hasBotToken: !!botToken });
+    } catch (error) {
+      console.error('Error updating telegram settings:', error);
+      res.status(400).json({ error: 'Invalid telegram settings data' });
+    }
+  });
+
+  // SEO Sitemap
+  app.get('/sitemap.xml', async (req, res) => {
+    try {
+      const collections = await storage.getCollections();
+      const baseUrl = process.env.BASE_URL || 'https://amandastyle.com';
+      
+      let sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>${baseUrl}/</loc>
+    <lastmod>${new Date().toISOString()}</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>${baseUrl}/#collections</loc>
+    <lastmod>${new Date().toISOString()}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>${baseUrl}/#why-us</loc>
+    <lastmod>${new Date().toISOString()}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>${baseUrl}/#contacts</loc>
+    <lastmod>${new Date().toISOString()}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>`;
+
+      collections.forEach(collection => {
+        sitemap += `
+  <url>
+    <loc>${baseUrl}/#collection-${collection.id}</loc>
+    <lastmod>${collection.updatedAt.toISOString()}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>`;
+      });
+
+      sitemap += `
+</urlset>`;
+
+      res.set('Content-Type', 'application/xml');
+      res.send(sitemap);
+    } catch (error) {
+      console.error('Error generating sitemap:', error);
+      res.status(500).json({ error: 'Failed to generate sitemap' });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}
