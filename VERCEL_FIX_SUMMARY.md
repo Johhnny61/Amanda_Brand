@@ -57,15 +57,57 @@ export async function setupVite(app: Express, server: Server) {
 
 ---
 
+---
+
+## Проблема 3: `Could not find the build directory: /var/task/api/public`
+
+**Причина:** Функция `serveStatic()` искала собранные файлы в `api/public`, но на Vercel они находятся в `dist/public` относительно корня проекта.
+
+**Решение:** Добавили проверку нескольких возможных путей к собранным файлам:
+
+```typescript
+export function serveStatic(app: Express) {
+  // Пробуем несколько возможных путей
+  const possiblePaths = [
+    path.resolve(import.meta.dirname, "..", "dist", "public"), // Vercel: /var/task/dist/public
+    path.resolve(import.meta.dirname, "public"),               // Альтернатива
+    path.resolve(process.cwd(), "dist", "public"),             // От корня проекта
+  ];
+
+  let distPath: string | null = null;
+  for (const possiblePath of possiblePaths) {
+    if (fs.existsSync(possiblePath)) {
+      distPath = possiblePath;
+      break;
+    }
+  }
+
+  if (!distPath) {
+    throw new Error(
+      `Could not find the build directory in any of these locations:\n${possiblePaths.join("\n")}`
+    );
+  }
+
+  app.use(express.static(distPath));
+  // ...
+}
+```
+
+Теперь сервер автоматически находит правильный путь независимо от окружения (Vercel, Replit, локальная разработка).
+
+---
+
 ## ✅ Результат
 
 Все критические ошибки исправлены:
 
 1. ✅ ES module импорты с `.js` расширениями
-2. ✅ Относительные пути вместо path aliases
-3. ✅ Динамические импорты для development-only зависимостей
-4. ✅ Production build успешно запускается на Vercel
-5. ✅ База данных подключается корректно
-6. ✅ API endpoints работают без ошибок
+2. ✅ Относительные пути вместо path aliases `@shared`
+3. ✅ Динамические импорты для development-only зависимостей (Vite)
+4. ✅ Умный поиск путей к собранным файлам (dist/public)
+5. ✅ Production build успешно запускается локально и на Vercel
+6. ✅ База данных подключается корректно
+7. ✅ API endpoints работают без ошибок
+8. ✅ Статические файлы отдаются корректно
 
 Приложение готово к деплою на Vercel! 🚀

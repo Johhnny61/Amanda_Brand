@@ -31,6 +31,10 @@ This is a full-stack web application for a sewing factory (Amanda Brand) with a 
   - Vite and `vite.config` now only load in development mode when actually needed
   - Prevents `ERR_MODULE_NOT_FOUND` errors for Vite-related files in production
   - Production server no longer attempts to load development-only dependencies
+- **Fixed static files path resolution:**
+  - Updated `serveStatic()` to check multiple possible paths for build directory
+  - Now works correctly on Vercel (`dist/public`), Replit, and local environments
+  - Prevents "Could not find the build directory" errors on different platforms
 - Fixed critical bug: Section backgrounds (color/image) now properly apply from admin panel changes
 - Implemented database initialization system that populates all sections with default content and style settings on server startup
 - Added conditional CSS class application to prevent Tailwind classes from overriding custom background styles
