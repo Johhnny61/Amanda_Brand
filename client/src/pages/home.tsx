@@ -13,7 +13,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { trackEvent } from "@/lib/analytics";
 import type { Collection } from "@shared/schema";
 
 const catalogRequestSchema = z.object({
@@ -38,7 +37,7 @@ export default function Home() {
   const [selectedCollection, setSelectedCollection] = useState<Collection | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const { data: collections = [] } = useQuery({
+  const { data: collections = [] } = useQuery<Collection[]>({
     queryKey: ['/api/collections'],
   });
 
@@ -50,7 +49,6 @@ export default function Home() {
     onSuccess: () => {
       toast({ title: "Заявка отправлена", description: "Мы свяжемся с вами в ближайшее время" });
       queryClient.invalidateQueries({ queryKey: ['/api/catalog-requests'] });
-      trackEvent('catalog_request', 'form', 'submit');
     },
     onError: () => {
       toast({ 
@@ -69,7 +67,6 @@ export default function Home() {
     onSuccess: () => {
       toast({ title: "Сообщение отправлено", description: "Мы ответим вам в ближайшее время" });
       queryClient.invalidateQueries({ queryKey: ['/api/contact-requests'] });
-      trackEvent('contact_request', 'form', 'submit');
     },
     onError: () => {
       toast({ 
@@ -145,24 +142,30 @@ export default function Home() {
 
             {/* Language Switcher & Contact */}
             <div className="hidden md:flex items-center space-x-4">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={toggleLanguage}
-                className={language === 'ru' ? 'bg-primary text-white' : ''}
-                data-testid="button-language-ru"
-              >
-                RU
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={toggleLanguage}
-                className={language === 'en' ? 'bg-primary text-white' : ''}
-                data-testid="button-language-en"
-              >
-                EN
-              </Button>
+              <div className="flex items-center border rounded-lg overflow-hidden">
+                <button
+                  onClick={() => language === 'en' && toggleLanguage()}
+                  className={`px-3 py-1.5 text-sm font-medium transition-colors ${
+                    language === 'ru' 
+                      ? 'bg-primary text-white' 
+                      : 'bg-white text-muted-foreground hover:bg-muted'
+                  }`}
+                  data-testid="button-language-ru"
+                >
+                  RU
+                </button>
+                <button
+                  onClick={() => language === 'ru' && toggleLanguage()}
+                  className={`px-3 py-1.5 text-sm font-medium transition-colors ${
+                    language === 'en' 
+                      ? 'bg-primary text-white' 
+                      : 'bg-white text-muted-foreground hover:bg-muted'
+                  }`}
+                  data-testid="button-language-en"
+                >
+                  EN
+                </button>
+              </div>
               <a
                 href="tel:+996557154550"
                 className="flex items-center space-x-2 bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary/90 transition-colors"
@@ -205,9 +208,27 @@ export default function Home() {
                 <a href="#contacts" className="text-foreground hover:text-secondary transition-colors">
                   {language === 'ru' ? 'Контакты' : 'Contacts'}
                 </a>
-                <div className="flex space-x-2 pt-2">
-                  <Button variant="outline" size="sm" onClick={toggleLanguage}>RU</Button>
-                  <Button variant="outline" size="sm" onClick={toggleLanguage}>EN</Button>
+                <div className="flex border rounded-lg overflow-hidden w-fit pt-2">
+                  <button
+                    onClick={() => language === 'en' && toggleLanguage()}
+                    className={`px-4 py-2 text-sm font-medium transition-colors ${
+                      language === 'ru' 
+                        ? 'bg-primary text-white' 
+                        : 'bg-white text-muted-foreground'
+                    }`}
+                  >
+                    RU
+                  </button>
+                  <button
+                    onClick={() => language === 'ru' && toggleLanguage()}
+                    className={`px-4 py-2 text-sm font-medium transition-colors ${
+                      language === 'en' 
+                        ? 'bg-primary text-white' 
+                        : 'bg-white text-muted-foreground'
+                    }`}
+                  >
+                    EN
+                  </button>
                 </div>
               </div>
             </div>

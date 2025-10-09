@@ -49,14 +49,18 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createCollection(collection: InsertCollection): Promise<Collection> {
-    const [newCollection] = await db.insert(collections).values(collection).returning();
+    const [newCollection] = await db.insert(collections).values({
+      ...collection,
+      images: collection.images || []
+    }).returning();
     return newCollection;
   }
 
   async updateCollection(id: string, collection: Partial<InsertCollection>): Promise<Collection> {
+    const updateData: any = { ...collection, updatedAt: new Date() };
     const [updatedCollection] = await db
       .update(collections)
-      .set({ ...collection, updatedAt: new Date() })
+      .set(updateData)
       .where(eq(collections.id, id))
       .returning();
     return updatedCollection;
