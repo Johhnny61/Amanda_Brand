@@ -23,8 +23,9 @@ This is a full-stack web application for a sewing factory (Amanda Brand) with a 
   - Production builds now work correctly on Vercel and other platforms
 - **Fixed ES module imports for production (Vercel):**
   - Added `.js` extensions to all relative imports in api/ directory
+  - Replaced all `@shared/*` aliases with relative paths `../shared/*` in server code
   - Fixed `ERR_MODULE_NOT_FOUND` error in production builds
-  - All imports now follow ES module standards for Node.js
+  - All imports now follow ES module standards for Node.js without build-time aliases
 - Fixed critical bug: Section backgrounds (color/image) now properly apply from admin panel changes
 - Implemented database initialization system that populates all sections with default content and style settings on server startup
 - Added conditional CSS class application to prevent Tailwind classes from overriding custom background styles

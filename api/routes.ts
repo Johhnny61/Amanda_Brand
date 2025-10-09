@@ -4,7 +4,7 @@ import { storage } from "./storage.js";
 import { 
   insertCollectionSchema, insertCatalogRequestSchema, insertContactRequestSchema,
   insertSiteContentSchema, insertTelegramSettingsSchema
-} from "@shared/schema";
+} from "../shared/schema.js";
 import bcrypt from "bcrypt";
 
 // Telegram Bot functionality

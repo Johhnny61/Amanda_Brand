@@ -3,7 +3,7 @@ import {
   type Collection, type InsertCollection, type CatalogRequest, type InsertCatalogRequest,
   type ContactRequest, type InsertContactRequest, type SiteContent, type InsertSiteContent,
   type TelegramSettings, type InsertTelegramSettings, type User, type InsertUser
-} from "@shared/schema";
+} from "../shared/schema.js";
 import { db } from "./db.js";
 import { eq } from "drizzle-orm";
 
