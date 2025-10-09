@@ -14,6 +14,7 @@ This is a full-stack web application for a sewing factory (Amanda Brand) with a 
 - Implemented database initialization system that populates all sections with default content and style settings on server startup
 - Added conditional CSS class application to prevent Tailwind classes from overriding custom background styles
 - All sections (hero, collections, why_us, production) now support customizable backgrounds via admin panel
+- Fixed Hero section: Default background image now conditionally renders only when no custom background is set, allowing admin panel changes to properly display
 
 # User Preferences
 

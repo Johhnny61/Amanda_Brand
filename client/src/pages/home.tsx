@@ -329,15 +329,17 @@ export default function Home() {
 
       {/* Hero Section */}
       <section id="about" className="relative pt-24 pb-16 md:pt-32 md:pb-24 overflow-hidden" style={getSectionStyle('hero.title')}>
-        <div className="absolute inset-0">
-          <img 
-            src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&h=1200" 
-            alt="Amanda Brand Factory" 
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 hero-gradient"></div>
-          {getSectionOverlay('hero.title')}
-        </div>
+        {!hasCustomBackground('hero.title') && (
+          <div className="absolute inset-0">
+            <img 
+              src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&h=1200" 
+              alt="Amanda Brand Factory" 
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 hero-gradient"></div>
+          </div>
+        )}
+        {getSectionOverlay('hero.title')}
         
         <div className="container mx-auto px-4 relative z-10">
           <div className="max-w-4xl animate-fade-in">
