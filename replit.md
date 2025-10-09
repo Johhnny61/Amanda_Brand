@@ -21,6 +21,10 @@ This is a full-stack web application for a sewing factory (Amanda Brand) with a 
   - Updated CSS variables format from `hsl(215, 25%, 15%)` to `215 25% 15%` for Tailwind v4 compatibility
   - Added font-family, colors, and border-radius to theme.extend
   - Production builds now work correctly on Vercel and other platforms
+- **Fixed ES module imports for production (Vercel):**
+  - Added `.js` extensions to all relative imports in api/ directory
+  - Fixed `ERR_MODULE_NOT_FOUND` error in production builds
+  - All imports now follow ES module standards for Node.js
 - Fixed critical bug: Section backgrounds (color/image) now properly apply from admin panel changes
 - Implemented database initialization system that populates all sections with default content and style settings on server startup
 - Added conditional CSS class application to prevent Tailwind classes from overriding custom background styles

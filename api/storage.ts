@@ -4,7 +4,7 @@ import {
   type ContactRequest, type InsertContactRequest, type SiteContent, type InsertSiteContent,
   type TelegramSettings, type InsertTelegramSettings, type User, type InsertUser
 } from "@shared/schema";
-import { db } from "./db";
+import { db } from "./db.js";
 import { eq } from "drizzle-orm";
 
 export interface IStorage {

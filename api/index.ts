@@ -2,8 +2,8 @@ import express, { type Request, Response, NextFunction } from "express";
 import session from "express-session";
 import ConnectPgSimple from "connect-pg-simple";
 import { Pool } from "@neondatabase/serverless";
-import { registerRoutes } from "./routes";
-import { setupVite, serveStatic, log } from "./vite";
+import { registerRoutes } from "./routes.js";
+import { setupVite, serveStatic, log } from "./vite.js";
 
 const app = express();
 
@@ -79,11 +79,11 @@ app.use((req, res, next) => {
 
 async function startServer() {
   // Initialize default admin user if not exists
-  const { initializeDefaultAdmin } = await import("./init-admin");
+  const { initializeDefaultAdmin } = await import("./init-admin.js");
   await initializeDefaultAdmin();
 
   // Initialize default site content if not exists
-  const { storage } = await import("./storage");
+  const { storage } = await import("./storage.js");
   await storage.initializeDefaultContent();
 
   const server = await registerRoutes(app);
