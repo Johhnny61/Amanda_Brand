@@ -50,6 +50,23 @@ export default function Home() {
     return content ? (language === 'ru' ? content.contentRu : content.contentEn) : '';
   };
 
+  const getTextStyle = (key: string) => {
+    const content = siteContent.find(item => item.key === key);
+    if (!content) return {};
+
+    const style: React.CSSProperties = {};
+    
+    if (content.fontFamily && content.fontFamily !== 'inherit') {
+      style.fontFamily = content.fontFamily;
+    }
+    
+    if (content.textColor) {
+      style.color = content.textColor;
+    }
+    
+    return style;
+  };
+
   const getSectionStyle = (key: string) => {
     const content = siteContent.find(item => item.key === key);
     if (!content || !content.backgroundType || content.backgroundType === 'none') {
@@ -80,6 +97,7 @@ export default function Home() {
 
   const getSectionOverlay = (key: string) => {
     const content = siteContent.find(item => item.key === key);
+    console.log('getSectionOverlay for', key, ':', content);
     if (!content || !content.backgroundType || content.backgroundType === 'none') {
       return null;
     }
@@ -87,11 +105,15 @@ export default function Home() {
     const hasOverlay = (content.backgroundOpacity && parseInt(content.backgroundOpacity) < 100) ||
                        (content.backgroundBlur && parseInt(content.backgroundBlur) > 0);
     
+    console.log('hasOverlay:', hasOverlay, 'opacity:', content.backgroundOpacity, 'blur:', content.backgroundBlur);
+    
     if (!hasOverlay) return null;
 
     const blur = content.backgroundBlur ? parseInt(content.backgroundBlur) : 0;
     const opacityPercent = content.backgroundOpacity ? parseInt(content.backgroundOpacity) : 100;
     const darkenAmount = (100 - opacityPercent) / 100;
+
+    console.log('Overlay styles:', { blur, darkenAmount, opacityPercent });
 
     return (
       <div 
@@ -314,7 +336,7 @@ export default function Home() {
         
         <div className="container mx-auto px-4 relative z-10">
           <div className="max-w-4xl animate-fade-in">
-            <h2 className="text-4xl md:text-6xl font-bold text-white mb-6 leading-tight">
+            <h2 className="text-4xl md:text-6xl font-bold text-white mb-6 leading-tight" style={getTextStyle('hero.title')}>
               {getContent('hero.title') || (language === 'ru' ? (
                 <>
                   ШВЕЙНАЯ ФАБРИКА<br/>
@@ -327,13 +349,13 @@ export default function Home() {
                 </>
               ))}
             </h2>
-            <p className="text-xl md:text-2xl text-white/90 mb-8 leading-relaxed">
+            <p className="text-xl md:text-2xl text-white/90 mb-8 leading-relaxed" style={getTextStyle('hero.subtitle')}>
               {getContent('hero.subtitle') || (language === 'ru' 
                 ? 'Первое интеллектуальное швейное предприятие в Кыргызстане и Центральной Азии, предлагающее полный цикл производства одежды под ключ.'
                 : 'The first intelligent sewing enterprise in Kyrgyzstan and Central Asia, offering a complete cycle of clothing production turnkey.'
               )}
             </p>
-            <p className="text-lg text-white/80 mb-12 max-w-3xl">
+            <p className="text-lg text-white/80 mb-12 max-w-3xl" style={getTextStyle('hero.description')}>
               {getContent('hero.description') || (language === 'ru'
                 ? 'Занимаемся оптовым пошивом одежды (рубашки, блузки и платья) под ключ под бренд для селлеров маркетплейсов, для брендов одежды, а также для магазинов одежды и школ.'
                 : 'We engage in wholesale clothing manufacturing (shirts, blouses, and dresses) turnkey under brand for marketplace sellers, clothing brands, as well as for clothing stores and schools.'
@@ -378,14 +400,14 @@ export default function Home() {
       <section id="collections" className="py-20 bg-muted">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
-            <h3 className="text-4xl md:text-5xl font-bold text-primary mb-4 font-serif">
-              {language === 'ru' ? 'Наши коллекции' : 'Our Collections'}
+            <h3 className="text-4xl md:text-5xl font-bold text-primary mb-4 font-serif" style={getTextStyle('collections.title')}>
+              {getContent('collections.title') || (language === 'ru' ? 'Наши коллекции' : 'Our Collections')}
             </h3>
-            <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-              {language === 'ru'
+            <p className="text-xl text-muted-foreground max-w-3xl mx-auto" style={getTextStyle('collections.description')}>
+              {getContent('collections.description') || (language === 'ru'
                 ? 'Оставьте свои контактные данные и получите доступ к нашим эксклюзивным коллекциям'
                 : 'Leave your contact details and get access to our exclusive collections'
-              }
+              )}
             </p>
           </div>
           
@@ -425,9 +447,12 @@ export default function Home() {
       <section id="why-us" className="py-20 bg-background">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
-            <h3 className="text-4xl md:text-5xl font-bold text-primary mb-4 font-serif">
-              {language === 'ru' ? 'Почему клиенты выбирают нас?' : 'Why do clients choose us?'}
+            <h3 className="text-4xl md:text-5xl font-bold text-primary mb-4 font-serif" style={getTextStyle('why_us.title')}>
+              {getContent('why_us.title') || (language === 'ru' ? 'Почему клиенты выбирают нас?' : 'Why do clients choose us?')}
             </h3>
+            <p className="text-xl text-muted-foreground max-w-3xl mx-auto" style={getTextStyle('why_us.description')}>
+              {getContent('why_us.description')}
+            </p>
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -541,14 +566,14 @@ export default function Home() {
       <section className="py-20 bg-primary text-white">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
-            <h3 className="text-4xl md:text-5xl font-bold mb-4 font-serif">
-              {language === 'ru' ? 'Производство №1 в Кыргызстане и ЦА' : 'Production #1 in Kyrgyzstan and CA'}
+            <h3 className="text-4xl md:text-5xl font-bold mb-4 font-serif" style={getTextStyle('production.title')}>
+              {getContent('production.title') || (language === 'ru' ? 'Производство №1 в Кыргызстане и ЦА' : 'Production #1 in Kyrgyzstan and CA')}
             </h3>
-            <p className="text-xl text-white/90 max-w-4xl mx-auto">
-              {language === 'ru'
+            <p className="text-xl text-white/90 max-w-4xl mx-auto" style={getTextStyle('production.description')}>
+              {getContent('production.description') || (language === 'ru'
                 ? 'Мы используем новейшее оборудование от ведущих мировых производителей для создания высококачественных изделий'
                 : 'We use the latest equipment from leading world manufacturers to create high-quality products'
-              }
+              )}
             </p>
           </div>
           
@@ -603,9 +628,12 @@ export default function Home() {
       <section id="contacts" className="py-20 bg-muted">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
-            <h3 className="text-4xl md:text-5xl font-bold text-primary mb-4 font-serif">
-              {language === 'ru' ? 'Как с нами связаться?' : 'How to contact us?'}
+            <h3 className="text-4xl md:text-5xl font-bold text-primary mb-4 font-serif" style={getTextStyle('contact.title')}>
+              {getContent('contact.title') || (language === 'ru' ? 'Как с нами связаться?' : 'How to contact us?')}
             </h3>
+            <p className="text-xl text-muted-foreground max-w-3xl mx-auto" style={getTextStyle('contact.description')}>
+              {getContent('contact.description')}
+            </p>
           </div>
           
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
@@ -827,11 +855,11 @@ export default function Home() {
                   <p className="text-xs text-white/70">PREMIUM</p>
                 </div>
               </div>
-              <p className="text-white/80 mb-4">
-                {language === 'ru'
+              <p className="text-white/80 mb-4" style={getTextStyle('footer.description')}>
+                {getContent('footer.description') || (language === 'ru'
                   ? 'Первое интеллектуальное швейное предприятие в Кыргызстане и Центральной Азии'
                   : 'The first intelligent sewing enterprise in Kyrgyzstan and Central Asia'
-                }
+                )}
               </p>
             </div>
             

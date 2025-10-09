@@ -39,6 +39,8 @@ export const siteContent = pgTable("site_content", {
   key: text("key").notNull().unique(),
   contentRu: text("content_ru").notNull(),
   contentEn: text("content_en").notNull(),
+  fontFamily: text("font_family"),
+  textColor: text("text_color"),
   backgroundType: text("background_type"),
   backgroundColor: text("background_color"),
   backgroundImage: text("background_image"),
