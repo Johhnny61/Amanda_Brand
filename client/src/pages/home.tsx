@@ -397,8 +397,9 @@ export default function Home() {
       </section>
 
       {/* Collections Section */}
-      <section id="collections" className="py-20 bg-muted">
-        <div className="container mx-auto px-4">
+      <section id="collections" className="relative py-20 bg-muted overflow-hidden" style={getSectionStyle('collections.title')}>
+        {getSectionOverlay('collections.title')}
+        <div className="container mx-auto px-4 relative z-10">
           <div className="text-center mb-16">
             <h3 className="text-4xl md:text-5xl font-bold text-primary mb-4 font-serif" style={getTextStyle('collections.title')}>
               {getContent('collections.title') || (language === 'ru' ? 'Наши коллекции' : 'Our Collections')}
@@ -444,8 +445,9 @@ export default function Home() {
       </section>
 
       {/* Why Choose Us Section */}
-      <section id="why-us" className="py-20 bg-background">
-        <div className="container mx-auto px-4">
+      <section id="why-us" className="relative py-20 bg-background overflow-hidden" style={getSectionStyle('why_us.title')}>
+        {getSectionOverlay('why_us.title')}
+        <div className="container mx-auto px-4 relative z-10">
           <div className="text-center mb-16">
             <h3 className="text-4xl md:text-5xl font-bold text-primary mb-4 font-serif" style={getTextStyle('why_us.title')}>
               {getContent('why_us.title') || (language === 'ru' ? 'Почему клиенты выбирают нас?' : 'Why do clients choose us?')}
@@ -563,8 +565,9 @@ export default function Home() {
       </section>
 
       {/* Production Stats Section */}
-      <section className="py-20 bg-primary text-white">
-        <div className="container mx-auto px-4">
+      <section className="relative py-20 bg-primary text-white overflow-hidden" style={getSectionStyle('production.title')}>
+        {getSectionOverlay('production.title')}
+        <div className="container mx-auto px-4 relative z-10">
           <div className="text-center mb-16">
             <h3 className="text-4xl md:text-5xl font-bold mb-4 font-serif" style={getTextStyle('production.title')}>
               {getContent('production.title') || (language === 'ru' ? 'Производство №1 в Кыргызстане и ЦА' : 'Production #1 in Kyrgyzstan and CA')}
