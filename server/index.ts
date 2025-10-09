@@ -112,17 +112,10 @@ async function startServer() {
   const port = parseInt(process.env.PORT || "5000", 10);
 
   return new Promise<typeof server>((resolve) => {
-    server.listen(
-      {
-        port,
-        host: "0.0.0.0",
-        reusePort: true,
-      },
-      () => {
-        log(`serving on port ${port}`);
-        resolve(server);
-      },
-    );
+    server.listen(port, "0.0.0.0", () => {
+      log(`serving on port ${port}`);
+      resolve(server);
+    });
   });
 }
 
@@ -133,15 +126,11 @@ let httpServer: any;
   try {
     httpServer = await startServer();
     console.log("Server started successfully");
-    // Keep the process alive - the server is now running
   } catch (err) {
     console.error("Failed to start server:", err);
     process.exit(1);
   }
 })();
-
-// Prevent the process from exiting
-process.stdin.resume();
 
 // Handle graceful shutdown
 process.on("SIGTERM", () => {
@@ -167,9 +156,6 @@ process.on("SIGINT", () => {
     process.exit(0);
   }
 });
-
-// Keep the process alive
-process.stdin.resume();
 
 // Handle unhandled rejections
 process.on("unhandledRejection", (err) => {

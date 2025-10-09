@@ -31,8 +31,3 @@ export async function initializeDefaultAdmin() {
     console.error('✗ Error initializing admin user:', error);
   }
 }
-
-// Allow running as standalone script
-if (import.meta.url === `file://${process.argv[1]}`) {
-  initializeDefaultAdmin().then(() => process.exit(0));
-}
