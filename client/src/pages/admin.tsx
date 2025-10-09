@@ -10,11 +10,12 @@ import { useAuth } from "@/hooks/use-auth";
 import { CollectionForm } from "@/components/admin/collection-form";
 import { TelegramSettings } from "@/components/admin/telegram-settings";
 import { ContentEditor } from "@/components/admin/content-editor";
+import { ChangeCredentials } from "@/components/admin/change-credentials";
 import type { Collection, CatalogRequest, ContactRequest } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 
 export default function Admin() {
-  const { user, isLoading, isAdmin } = useAuth(true, true); // Require auth AND admin role
+  const { user, isLoading } = useAuth(true);
   const [, setLocation] = useLocation();
   const [selectedCollection, setSelectedCollection] = useState<Collection | null>(null);
   const [showCollectionForm, setShowCollectionForm] = useState(false);
@@ -114,7 +115,7 @@ export default function Admin() {
         </div>
 
         <Tabs defaultValue="collections" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-5">
+          <TabsList className="grid w-full grid-cols-6">
             <TabsTrigger value="collections" data-testid="tab-collections">
               <Database className="w-4 h-4 mr-2" />
               Коллекции
@@ -134,6 +135,10 @@ export default function Admin() {
             <TabsTrigger value="analytics" data-testid="tab-analytics">
               <Settings className="w-4 h-4 mr-2" />
               Аналитика
+            </TabsTrigger>
+            <TabsTrigger value="settings" data-testid="tab-settings">
+              <Settings className="w-4 h-4 mr-2" />
+              Настройки
             </TabsTrigger>
           </TabsList>
 
@@ -310,6 +315,13 @@ export default function Admin() {
                   </p>
                 </CardContent>
               </Card>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="settings" className="space-y-6">
+            <h2 className="text-2xl font-bold">Настройки безопасности</h2>
+            <div className="max-w-2xl">
+              <ChangeCredentials currentUsername={user?.username} />
             </div>
           </TabsContent>
         </Tabs>

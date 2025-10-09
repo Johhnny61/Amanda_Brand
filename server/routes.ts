@@ -65,20 +65,11 @@ ${request.message ? `💬 <b>Сообщение:</b> ${request.message}` : ''}
 📅 <b>Дата:</b> ${new Date().toLocaleString('ru-RU')}`;
 }
 
-// Auth middleware with additional security checks
+// Auth middleware
 function requireAuth(req: Request, res: Response, next: NextFunction) {
   if (!req.session || !req.session.userId) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
-  
-  // Verify session is not expired and has valid user data
-  if (!req.session.username) {
-    req.session.destroy((err) => {
-      if (err) console.error('Error destroying invalid session:', err);
-    });
-    return res.status(401).json({ error: 'Invalid session' });
-  }
-  
   next();
 }
 
@@ -141,6 +132,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
     }
     res.status(401).json({ error: 'Not authenticated' });
+  });
+
+  app.put('/api/auth/change-password', requireAuth, async (req, res) => {
+    try {
+      const { currentPassword, newPassword, newUsername } = req.body;
+      
+      if (!currentPassword) {
+        return res.status(400).json({ error: 'Current password required' });
+      }
+
+      const user = await storage.getUser(req.session.userId!);
+      if (!user) {
+        return res.status(404).json({ error: 'User not found' });
+      }
+
+      const isPasswordValid = await bcrypt.compare(currentPassword, user.password);
+      if (!isPasswordValid) {
+        return res.status(401).json({ error: 'Current password is incorrect' });
+      }
+
+      const updates: any = {};
+      
+      if (newPassword) {
+        updates.password = await bcrypt.hash(newPassword, 10);
+      }
+      
+      if (newUsername && newUsername !== user.username) {
+        updates.username = newUsername;
+        req.session.username = newUsername;
+      }
+
+      await storage.updateUser(user.id, updates);
+      
+      res.json({ success: true, username: newUsername || user.username });
+    } catch (error) {
+      console.error('Error changing password:', error);
+      res.status(500).json({ error: 'Failed to change password' });
+    }
   });
 
   // Collections API
