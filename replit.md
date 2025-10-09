@@ -45,10 +45,12 @@ Preferred communication style: Simple, everyday language.
 - Routes defined in `server/routes.ts` with type-safe handlers
 
 **Authentication & Authorization:**
-- Session-based authentication using express-session with PostgreSQL session store
-- Password hashing with bcrypt
-- Protected admin routes require authentication
-- Admin initialization script (`server/init-admin.ts`) for creating default admin user
+- Session-based authentication using express-session with PostgreSQL session store (connect-pg-simple)
+- Password hashing with bcrypt (salt rounds: 10)
+- Protected admin routes require authentication (no role-based checks, only session validation)
+- **Automatic admin initialization:** Default admin user (username: `admin`, password: `admin2025`) is created automatically on server startup if no admin exists
+- Admin credentials can be changed via Settings tab in admin panel (`/api/auth/change-password` endpoint)
+- Sessions persist in PostgreSQL to maintain login state across server restarts
 
 **Data Layer:**
 - Storage abstraction in `server/storage.ts` implementing `IStorage` interface

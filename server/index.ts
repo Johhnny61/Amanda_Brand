@@ -72,6 +72,10 @@ app.use((req, res, next) => {
 });
 
 (async () => {
+  // Initialize default admin user if not exists
+  const { initializeDefaultAdmin } = await import('./init-admin');
+  await initializeDefaultAdmin();
+  
   const server = await registerRoutes(app);
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
