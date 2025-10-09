@@ -434,7 +434,7 @@ export default function Home() {
               {getContent("hero.title") ||
                 (language === "ru" ? (
                   <>
-                    ШВЕЙНАЯ ФАБРИКА
+                    ШВЕЙНОЕ ПРОИЗВОДСТВО
                     <br />
                     <span className="text-secondary">AMANDA BRAND</span>
                   </>
@@ -467,7 +467,7 @@ export default function Home() {
 
             <div className="flex flex-col sm:flex-row gap-4 animate-slide-up">
               <a
-                href="https://wa.me/‪996700696195‬"
+                href="https://wa.me/996700696195"
                 className="inline-flex items-center justify-center space-x-2 bg-accent text-white px-8 py-4 rounded-lg text-lg font-semibold hover:bg-accent/90 transition-all shadow-lg hover:shadow-xl"
                 data-testid="link-whatsapp"
               >
@@ -1031,7 +1031,7 @@ export default function Home() {
                 </p>
                 <div className="flex space-x-4">
                   <a
-                    href="https://wa.me/‪996700696195‬"
+                    href="https://wa.me/996700696195"
                     className="w-12 h-12 bg-accent/10 hover:bg-accent hover:text-white text-accent rounded-full flex items-center justify-center transition-all"
                     data-testid="social-whatsapp"
                   >
