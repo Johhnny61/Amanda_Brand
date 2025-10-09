@@ -978,10 +978,10 @@ export default function Home() {
                     {language === "ru" ? "Э-Почта:" : "Email:"}
                   </p>
                   <a
-                    href="mailto:info@amandabrand.com"
+                    href="mailto:amandajunusbekova@icloud.com"
                     className="text-xl text-primary hover:text-secondary transition-colors"
                   >
-                    info@amandabrand.com
+                    amandajunusbekova@icloud.com
                   </a>
                 </div>
               </div>
