@@ -11,11 +11,16 @@ This is a full-stack web application for a sewing factory (Amanda Brand) with a 
 
 **Recent Updates (Oct 2025):**
 - Fixed critical deployment bug: Removed `process.exit(0)` from init-admin.ts that was terminating the server process prematurely
-- Fixed authentication in production: Changed cookie `secure` setting to `false` to allow cookies over HTTP (Replit deployment compatibility)
+- Fixed authentication in production: Changed cookie `secure` setting to `false` to allow cookies over HTTP (Replit/Vercel deployment compatibility)
 - Added detailed logging for login and session management (`[LOGIN]` and `[AUTH/ME]` prefixes)
 - Removed all health check endpoints (not needed for this project)
 - Fixed server.listen configuration: removed `reusePort` option for better production compatibility
 - Cleaned up duplicate process management code
+- **Fixed Tailwind CSS configuration for production builds:**
+  - Created `tailwind.config.ts` with proper content paths and theme configuration
+  - Updated CSS variables format from `hsl(215, 25%, 15%)` to `215 25% 15%` for Tailwind v4 compatibility
+  - Added font-family, colors, and border-radius to theme.extend
+  - Production builds now work correctly on Vercel and other platforms
 - Fixed critical bug: Section backgrounds (color/image) now properly apply from admin panel changes
 - Implemented database initialization system that populates all sections with default content and style settings on server startup
 - Added conditional CSS class application to prevent Tailwind classes from overriding custom background styles

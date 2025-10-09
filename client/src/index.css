@@ -5,38 +5,38 @@
 @tailwind utilities;
 
 :root {
-  --background: hsl(210, 40%, 98%);
-  --foreground: hsl(215, 25%, 15%);
-  --card: hsl(0, 0%, 100%);
-  --card-foreground: hsl(215, 25%, 15%);
-  --popover: hsl(0, 0%, 100%);
-  --popover-foreground: hsl(215, 25%, 15%);
-  --primary: hsl(215, 25%, 15%);
-  --primary-foreground: hsl(0, 0%, 100%);
-  --secondary: hsl(43, 65%, 52%);
-  --secondary-foreground: hsl(215, 25%, 15%);
-  --muted: hsl(214, 32%, 95%);
-  --muted-foreground: hsl(215, 16%, 47%);
-  --accent: hsl(0, 75%, 70%);
-  --accent-foreground: hsl(0, 0%, 100%);
-  --destructive: hsl(0, 84%, 60%);
-  --destructive-foreground: hsl(0, 0%, 100%);
-  --border: hsl(214, 32%, 91%);
-  --input: hsl(214, 32%, 91%);
-  --ring: hsl(215, 25%, 15%);
-  --chart-1: hsl(215, 25%, 15%);
-  --chart-2: hsl(43, 65%, 52%);
-  --chart-3: hsl(0, 75%, 70%);
-  --chart-4: hsl(147, 78%, 42%);
-  --chart-5: hsl(262, 83%, 58%);
-  --sidebar: hsl(214, 32%, 95%);
-  --sidebar-foreground: hsl(215, 25%, 15%);
-  --sidebar-primary: hsl(215, 25%, 15%);
-  --sidebar-primary-foreground: hsl(0, 0%, 100%);
-  --sidebar-accent: hsl(214, 32%, 95%);
-  --sidebar-accent-foreground: hsl(215, 25%, 15%);
-  --sidebar-border: hsl(214, 32%, 91%);
-  --sidebar-ring: hsl(215, 25%, 15%);
+  --background: 210 40% 98%;
+  --foreground: 215 25% 15%;
+  --card: 0 0% 100%;
+  --card-foreground: 215 25% 15%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 215 25% 15%;
+  --primary: 215 25% 15%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 43 65% 52%;
+  --secondary-foreground: 215 25% 15%;
+  --muted: 214 32% 95%;
+  --muted-foreground: 215 16% 47%;
+  --accent: 0 75% 70%;
+  --accent-foreground: 0 0% 100%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 214 32% 91%;
+  --input: 214 32% 91%;
+  --ring: 215 25% 15%;
+  --chart-1: 215 25% 15%;
+  --chart-2: 43 65% 52%;
+  --chart-3: 0 75% 70%;
+  --chart-4: 147 78% 42%;
+  --chart-5: 262 83% 58%;
+  --sidebar: 214 32% 95%;
+  --sidebar-foreground: 215 25% 15%;
+  --sidebar-primary: 215 25% 15%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 214 32% 95%;
+  --sidebar-accent-foreground: 215 25% 15%;
+  --sidebar-border: 214 32% 91%;
+  --sidebar-ring: 215 25% 15%;
   --font-sans: 'Inter', sans-serif;
   --font-heading: 'Montserrat', sans-serif;
   --font-serif: 'Playfair Display', serif;
@@ -44,33 +44,33 @@
 }
 
 .dark {
-  --background: hsl(215, 25%, 15%);
-  --foreground: hsl(0, 0%, 95%);
-  --card: hsl(215, 25%, 18%);
-  --card-foreground: hsl(0, 0%, 95%);
-  --popover: hsl(215, 25%, 18%);
-  --popover-foreground: hsl(0, 0%, 95%);
-  --primary: hsl(43, 65%, 52%);
-  --primary-foreground: hsl(215, 25%, 15%);
-  --secondary: hsl(215, 25%, 25%);
-  --secondary-foreground: hsl(0, 0%, 95%);
-  --muted: hsl(215, 25%, 22%);
-  --muted-foreground: hsl(215, 16%, 65%);
-  --accent: hsl(0, 75%, 70%);
-  --accent-foreground: hsl(215, 25%, 15%);
-  --destructive: hsl(0, 84%, 60%);
-  --destructive-foreground: hsl(0, 0%, 100%);
-  --border: hsl(215, 25%, 25%);
-  --input: hsl(215, 25%, 25%);
-  --ring: hsl(43, 65%, 52%);
-  --sidebar: hsl(215, 25%, 18%);
-  --sidebar-foreground: hsl(0, 0%, 95%);
-  --sidebar-primary: hsl(43, 65%, 52%);
-  --sidebar-primary-foreground: hsl(215, 25%, 15%);
-  --sidebar-accent: hsl(215, 25%, 25%);
-  --sidebar-accent-foreground: hsl(0, 0%, 95%);
-  --sidebar-border: hsl(215, 25%, 25%);
-  --sidebar-ring: hsl(43, 65%, 52%);
+  --background: 215 25% 15%;
+  --foreground: 0 0% 95%;
+  --card: 215 25% 18%;
+  --card-foreground: 0 0% 95%;
+  --popover: 215 25% 18%;
+  --popover-foreground: 0 0% 95%;
+  --primary: 43 65% 52%;
+  --primary-foreground: 215 25% 15%;
+  --secondary: 215 25% 25%;
+  --secondary-foreground: 0 0% 95%;
+  --muted: 215 25% 22%;
+  --muted-foreground: 215 16% 65%;
+  --accent: 0 75% 70%;
+  --accent-foreground: 215 25% 15%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 215 25% 25%;
+  --input: 215 25% 25%;
+  --ring: 43 65% 52%;
+  --sidebar: 215 25% 18%;
+  --sidebar-foreground: 0 0% 95%;
+  --sidebar-primary: 43 65% 52%;
+  --sidebar-primary-foreground: 215 25% 15%;
+  --sidebar-accent: 215 25% 25%;
+  --sidebar-accent-foreground: 0 0% 95%;
+  --sidebar-border: 215 25% 25%;
+  --sidebar-ring: 43 65% 52%;
 }
 
 @layer base {
@@ -90,11 +90,11 @@
 
 @layer components {
   .hero-gradient {
-    background: linear-gradient(135deg, hsl(215, 25%, 15%) 0%, hsl(215, 25%, 25%) 100%);
+    background: linear-gradient(135deg, hsl(215 25% 15%) 0%, hsl(215 25% 25%) 100%);
   }
   
   .text-gradient {
-    background: linear-gradient(135deg, hsl(215, 25%, 15%) 0%, hsl(43, 65%, 52%) 100%);
+    background: linear-gradient(135deg, hsl(215 25% 15%) 0%, hsl(43 65% 52%) 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
