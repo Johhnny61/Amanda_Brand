@@ -7,35 +7,6 @@ import { setupVite, serveStatic, log } from "./vite";
 
 const app = express();
 
-// Health check endpoints FIRST - before any middleware
-// This ensures deployment health checks work correctly
-// Using /__health path to avoid conflicts with frontend routes
-app.get("/__health", (_req, res) => {
-  res.status(200).json({ status: "OK" });
-});
-
-app.get("/api/health", (_req, res) => {
-  res.status(200).json({ status: "OK" });
-});
-
-// Also respond to root path for deployment health checks
-app.get("/", (req, res, next) => {
-  // Only respond to health checks, not regular browser requests
-  const userAgent = req.get('user-agent') || '';
-  const isHealthCheck = userAgent.includes('health') || 
-                        userAgent.includes('probe') ||
-                        userAgent.includes('check') ||
-                        req.get('x-health-check') ||
-                        !userAgent.includes('Mozilla'); // Not a browser
-  
-  if (isHealthCheck) {
-    return res.status(200).json({ status: "OK" });
-  }
-  
-  // Pass through to Vite/static middleware for regular requests
-  next();
-});
-
 // PostgreSQL session store
 const PgStore = ConnectPgSimple(session);
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
@@ -139,36 +110,45 @@ async function startServer() {
   // this serves both the API and the client.
   // It is the only port that is not firewalled.
   const port = parseInt(process.env.PORT || "5000", 10);
-  
+
   return new Promise<typeof server>((resolve) => {
-    server.listen({
-      port,
-      host: "0.0.0.0",
-      reusePort: true,
-    }, () => {
-      log(`serving on port ${port}`);
-      resolve(server);
-    });
+    server.listen(
+      {
+        port,
+        host: "0.0.0.0",
+        reusePort: true,
+      },
+      () => {
+        log(`serving on port ${port}`);
+        resolve(server);
+      },
+    );
   });
 }
 
 // Start server and keep process alive
 let httpServer: any;
 
-startServer().then((server) => {
-  httpServer = server;
-  console.log('Server started successfully');
-}).catch((err) => {
-  console.error("Failed to start server:", err);
-  process.exit(1);
-});
+(async () => {
+  try {
+    httpServer = await startServer();
+    console.log("Server started successfully");
+    // Keep the process alive - the server is now running
+  } catch (err) {
+    console.error("Failed to start server:", err);
+    process.exit(1);
+  }
+})();
+
+// Prevent the process from exiting
+process.stdin.resume();
 
 // Handle graceful shutdown
-process.on('SIGTERM', () => {
-  console.log('SIGTERM received, shutting down gracefully');
+process.on("SIGTERM", () => {
+  console.log("SIGTERM received, shutting down gracefully");
   if (httpServer) {
     httpServer.close(() => {
-      console.log('Server closed');
+      console.log("Server closed");
       process.exit(0);
     });
   } else {
@@ -176,14 +156,22 @@ process.on('SIGTERM', () => {
   }
 });
 
-process.on('SIGINT', () => {
-  console.log('SIGINT received, shutting down gracefully');
+process.on("SIGINT", () => {
+  console.log("SIGINT received, shutting down gracefully");
   if (httpServer) {
     httpServer.close(() => {
-      console.log('Server closed');
+      console.log("Server closed");
       process.exit(0);
     });
   } else {
     process.exit(0);
   }
+});
+
+// Keep the process alive
+process.stdin.resume();
+
+// Handle unhandled rejections
+process.on("unhandledRejection", (err) => {
+  console.error("Unhandled rejection:", err);
 });
