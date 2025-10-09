@@ -82,6 +82,10 @@ async function startServer() {
   const { initializeDefaultAdmin } = await import("./init-admin");
   await initializeDefaultAdmin();
 
+  // Initialize default site content if not exists
+  const { storage } = await import("./storage");
+  await storage.initializeDefaultContent();
+
   // Add health check endpoint for deployment
   app.get("/api/health", (_req, res) => {
     res.status(200).json({ status: "OK" });

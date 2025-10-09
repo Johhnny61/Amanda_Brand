@@ -27,6 +27,7 @@ export interface IStorage {
   getSiteContent(): Promise<SiteContent[]>;
   getSiteContentByKey(key: string): Promise<SiteContent | undefined>;
   createOrUpdateSiteContent(content: InsertSiteContent): Promise<SiteContent>;
+  initializeDefaultContent(): Promise<void>;
   
   // Telegram Settings
   getTelegramSettings(): Promise<TelegramSettings | undefined>;
@@ -147,6 +148,136 @@ export class DatabaseStorage implements IStorage {
       .where(eq(users.id, id))
       .returning();
     return updatedUser;
+  }
+
+  async initializeDefaultContent(): Promise<void> {
+    const defaultContent: InsertSiteContent[] = [
+      // Hero section
+      {
+        key: 'hero.title',
+        contentRu: 'ШВЕЙНАЯ ФАБРИКА AMANDA BRAND',
+        contentEn: 'SEWING FACTORY AMANDA BRAND',
+        fontFamily: 'inherit',
+        textColor: '#ffffff',
+        backgroundType: 'none',
+        backgroundColor: '#ffffff',
+        backgroundImage: '',
+        backgroundOpacity: '100',
+        backgroundBlur: '0'
+      },
+      {
+        key: 'hero.subtitle',
+        contentRu: 'Первое интеллектуальное швейное предприятие в Кыргызстане и Центральной Азии, предлагающее полный цикл производства одежды под ключ.',
+        contentEn: 'The first intelligent sewing enterprise in Kyrgyzstan and Central Asia, offering a complete cycle of clothing production turnkey.',
+        fontFamily: 'inherit',
+        textColor: '#ffffff'
+      },
+      {
+        key: 'hero.description',
+        contentRu: 'Занимаемся оптовым пошивом одежды (рубашки, блузки и платья) под ключ под бренд для селлеров маркетплейсов, для брендов одежды, а также для магазинов одежды и школ.',
+        contentEn: 'We engage in wholesale clothing manufacturing (shirts, blouses, and dresses) turnkey under brand for marketplace sellers, clothing brands, as well as for clothing stores and schools.',
+        fontFamily: 'inherit',
+        textColor: '#ffffff'
+      },
+      {
+        key: 'hero.details',
+        contentRu: '',
+        contentEn: '',
+        fontFamily: 'inherit',
+        textColor: '#000000'
+      },
+      // Collections section
+      {
+        key: 'collections.title',
+        contentRu: 'Наши коллекции',
+        contentEn: 'Our Collections',
+        fontFamily: 'inherit',
+        textColor: '#000000',
+        backgroundType: 'none',
+        backgroundColor: '#ffffff',
+        backgroundImage: '',
+        backgroundOpacity: '100',
+        backgroundBlur: '0'
+      },
+      {
+        key: 'collections.description',
+        contentRu: 'Оставьте свои контактные данные и получите доступ к нашим эксклюзивным коллекциям',
+        contentEn: 'Leave your contact details and get access to our exclusive collections',
+        fontFamily: 'inherit',
+        textColor: '#000000'
+      },
+      // Why Us section
+      {
+        key: 'why_us.title',
+        contentRu: 'Почему клиенты выбирают нас?',
+        contentEn: 'Why do clients choose us?',
+        fontFamily: 'inherit',
+        textColor: '#000000',
+        backgroundType: 'none',
+        backgroundColor: '#ffffff',
+        backgroundImage: '',
+        backgroundOpacity: '100',
+        backgroundBlur: '0'
+      },
+      {
+        key: 'why_us.description',
+        contentRu: '',
+        contentEn: '',
+        fontFamily: 'inherit',
+        textColor: '#000000'
+      },
+      // Production section
+      {
+        key: 'production.title',
+        contentRu: 'Производство №1 в Кыргызстане и ЦА',
+        contentEn: 'Production #1 in Kyrgyzstan and CA',
+        fontFamily: 'inherit',
+        textColor: '#ffffff',
+        backgroundType: 'none',
+        backgroundColor: '#ffffff',
+        backgroundImage: '',
+        backgroundOpacity: '100',
+        backgroundBlur: '0'
+      },
+      {
+        key: 'production.description',
+        contentRu: 'Мы используем новейшее оборудование от ведущих мировых производителей для создания высококачественных изделий',
+        contentEn: 'We use the latest equipment from leading world manufacturers to create high-quality products',
+        fontFamily: 'inherit',
+        textColor: '#ffffff'
+      },
+      // Contact section
+      {
+        key: 'contact.title',
+        contentRu: 'Как с нами связаться?',
+        contentEn: 'How to contact us?',
+        fontFamily: 'inherit',
+        textColor: '#000000'
+      },
+      {
+        key: 'contact.description',
+        contentRu: '',
+        contentEn: '',
+        fontFamily: 'inherit',
+        textColor: '#000000'
+      },
+      // Footer section
+      {
+        key: 'footer.description',
+        contentRu: '',
+        contentEn: '',
+        fontFamily: 'inherit',
+        textColor: '#ffffff'
+      }
+    ];
+
+    // Only initialize if content doesn't exist
+    for (const content of defaultContent) {
+      const existing = await this.getSiteContentByKey(content.key);
+      if (!existing) {
+        await this.createOrUpdateSiteContent(content);
+      }
+    }
   }
 }
 
