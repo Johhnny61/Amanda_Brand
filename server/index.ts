@@ -1,12 +1,23 @@
 import express, { type Request, Response, NextFunction } from "express";
 import session from "express-session";
+import ConnectPgSimple from "connect-pg-simple";
+import { Pool } from "@neondatabase/serverless";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 
 const app = express();
 
+// PostgreSQL session store
+const PgStore = ConnectPgSimple(session);
+const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+
 // Session configuration
 app.use(session({
+  store: new PgStore({
+    pool,
+    tableName: 'session',
+    createTableIfMissing: true,
+  }),
   secret: process.env.SESSION_SECRET || 'amanda-brand-secret-key-change-in-production',
   resave: false,
   saveUninitialized: false,
