@@ -7,6 +7,35 @@ import { setupVite, serveStatic, log } from "./vite";
 
 const app = express();
 
+// Health check endpoints FIRST - before any middleware
+// This ensures deployment health checks work correctly
+// Using /__health path to avoid conflicts with frontend routes
+app.get("/__health", (_req, res) => {
+  res.status(200).json({ status: "OK" });
+});
+
+app.get("/api/health", (_req, res) => {
+  res.status(200).json({ status: "OK" });
+});
+
+// Also respond to root path for deployment health checks
+app.get("/", (req, res, next) => {
+  // Only respond to health checks, not regular browser requests
+  const userAgent = req.get('user-agent') || '';
+  const isHealthCheck = userAgent.includes('health') || 
+                        userAgent.includes('probe') ||
+                        userAgent.includes('check') ||
+                        req.get('x-health-check') ||
+                        !userAgent.includes('Mozilla'); // Not a browser
+  
+  if (isHealthCheck) {
+    return res.status(200).json({ status: "OK" });
+  }
+  
+  // Pass through to Vite/static middleware for regular requests
+  next();
+});
+
 // PostgreSQL session store
 const PgStore = ConnectPgSimple(session);
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
@@ -85,11 +114,6 @@ async function startServer() {
   // Initialize default site content if not exists
   const { storage } = await import("./storage");
   await storage.initializeDefaultContent();
-
-  // Add health check endpoint for deployment
-  app.get("/api/health", (_req, res) => {
-    res.status(200).json({ status: "OK" });
-  });
 
   const server = await registerRoutes(app);
 

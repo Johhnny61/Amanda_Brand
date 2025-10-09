@@ -58,7 +58,10 @@ Preferred communication style: Simple, everyday language.
 - **Automatic admin initialization:** Default admin user (username: `admin`, password: `admin2025`) is created automatically on server startup if no admin exists
 - Admin credentials can be changed via Settings tab in admin panel (`/api/auth/change-password` endpoint)
 - Sessions persist in PostgreSQL to maintain login state across server restarts
-- Health check endpoint at `/api/health` returns `{"status": "OK"}` for deployment monitoring (moved from `/` to avoid conflicts with frontend routing)
+- Health check endpoints for deployment monitoring:
+  - `/__health` - dedicated health check path
+  - `/api/health` - API health check path
+  - `/` (root) - smart health check detection (responds with 200 JSON for health checkers, passes through to frontend for browsers)
 
 **Data Layer:**
 - Storage abstraction in `server/storage.ts` implementing `IStorage` interface
