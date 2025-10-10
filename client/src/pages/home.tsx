@@ -648,8 +648,8 @@ export default function Home() {
                     />
                   </svg>
                 ),
-                titleRu: "Минимальный заказ 500 ед",
-                titleEn: "Minimum order 500 pcs",
+                titleRu: "Минимальный заказ 300 ед",
+                titleEn: "Minimum order 300 pcs",
                 descRu: "Доступные минимальные партии для старта бизнеса",
                 descEn: "Affordable minimum batches to start business",
               },
@@ -711,10 +711,10 @@ export default function Home() {
                     />
                   </svg>
                 ),
-                titleRu: "Автоматизация №1 в ЦА",
-                titleEn: "Automation #1 in CA",
-                descRu: "Современное автоматизированное производство",
-                descEn: "Modern automated production",
+                titleRu: "Качество #1 в Кыргызстане",
+                titleEn: "Quality #1 in Kyrgyzstan",
+                descRu: "Современное и сертифицированное производство",
+                descEn: "Modern and certificated factory",
               },
               {
                 icon: (
@@ -732,8 +732,8 @@ export default function Home() {
                     />
                   </svg>
                 ),
-                titleRu: "Качество: брак 0-1.5%",
-                titleEn: "Quality: defects 0-1.5%",
+                titleRu: "Качество: брак 1.5-3%",
+                titleEn: "Quality: defects 1.5-3%",
                 descRu: "Строгий контроль качества на всех этапах производства",
                 descEn: "Strict quality control at all stages of production",
               },
@@ -774,8 +774,8 @@ export default function Home() {
                     />
                   </svg>
                 ),
-                titleRu: "Доставка по всему миру",
-                titleEn: "Worldwide delivery",
+                titleRu: "Доставка по всему всему СНГ",
+                titleEn: "Delivery all around CIS",
                 descRu: "Автомобильная, авиа и железнодорожная доставка",
                 descEn: "Auto, air and rail delivery",
               },
@@ -1227,8 +1227,8 @@ export default function Home() {
               >
                 {getContent("footer.description") ||
                   (language === "ru"
-                    ? "Первое интеллектуальное швейное предприятие в Кыргызстане и Центральной Азии"
-                    : "The first intelligent sewing enterprise in Kyrgyzstan and Central Asia")}
+                    ? "Качественное и быстрое швейное предприятие в Кыргызстане."
+                    : "Qualified and express sewing enterprise in Kyrgyzstan and Central Asia")}
               </p>
             </div>
 
