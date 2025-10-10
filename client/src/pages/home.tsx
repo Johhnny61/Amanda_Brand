@@ -871,7 +871,7 @@ export default function Home() {
           <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-8 md:p-12">
             <div className="flex flex-col md:flex-row items-center gap-8">
               <img
-                src="https://i.ibb.co/vgDNvSz/amanda.jpg"
+                src="https://i.ibb.co/0yXhsQ5m/amanda.jpg"
                 alt="Amanda Brand Director"
                 className="w-32 h-32 rounded-full object-cover"
               />
