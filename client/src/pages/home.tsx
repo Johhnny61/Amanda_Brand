@@ -871,7 +871,7 @@ export default function Home() {
           <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-8 md:p-12">
             <div className="flex flex-col md:flex-row items-center gap-8">
               <img
-                src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=300"
+                src="https://i.ibb.co/RTr20ygh/telegram-cloud-photo-size-4-6001435593604712732-y.jpg"
                 alt="Amanda Brand Director"
                 className="w-32 h-32 rounded-full object-cover"
               />
