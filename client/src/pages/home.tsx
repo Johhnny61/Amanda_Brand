@@ -481,7 +481,7 @@ export default function Home() {
                 <span>WhatsApp</span>
               </a>
               <a
-                href="https://t.me/amandabrandkg"
+                href="https://t.me/amanda_brand_kg"
                 className="inline-flex items-center justify-center space-x-2 bg-white/10 backdrop-blur-sm text-white border-2 border-white/30 px-8 py-4 rounded-lg text-lg font-semibold hover:bg-white/20 transition-all"
                 data-testid="link-telegram"
               >
@@ -878,11 +878,11 @@ export default function Home() {
               <div className="flex-1 text-center md:text-left">
                 <p className="text-xl md:text-2xl text-white mb-4 italic">
                   {language === "ru"
-                    ? '"Мы обеспечиваем высочайший уровень качества и современный подход к производству, сочетая инновации и мастерство с помощью сотрудников и автоматизированного оборудования."'
-                    : '"We ensure the highest level of quality and modern approach to production, combining innovation and craftsmanship with the help of employees and automated equipment."'}
+                    ? '"Мы обеспечиваем высочайший уровень качества и современный подход к производству, сочетая инновации и мастерство наших сотрудников."'
+                    : '"We ensure the highest level of quality and modern approach to production, combining innovation and craftsmanship of our employers."'}
                 </p>
                 <p className="font-bold text-white">
-                  {language === "ru" ? "Амина Самиева" : "Amina Samieva"}
+                  {language === "ru" ? "Аманда Жунусбек" : "Amanda Junusbek"}
                 </p>
                 <p className="text-white/70">
                   {language === "ru"
@@ -1044,7 +1044,7 @@ export default function Home() {
                     </svg>
                   </a>
                   <a
-                    href="https://instagram.com/amanda.brand"
+                    href="https://instagram.com/amanda_brand_kg"
                     className="w-12 h-12 bg-accent/10 hover:bg-accent hover:text-white text-accent rounded-full flex items-center justify-center transition-all"
                     data-testid="social-instagram"
                   >
@@ -1057,7 +1057,7 @@ export default function Home() {
                     </svg>
                   </a>
                   <a
-                    href="https://t.me/amandabrand"
+                    href="https://t.me/amanda_brand_kg"
                     className="w-12 h-12 bg-accent/10 hover:bg-accent hover:text-white text-accent rounded-full flex items-center justify-center transition-all"
                     data-testid="social-telegram"
                   >
