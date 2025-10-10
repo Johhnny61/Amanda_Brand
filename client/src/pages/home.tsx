@@ -834,7 +834,7 @@ export default function Home() {
               data-testid="stat-years"
             >
               <p className="text-5xl md:text-6xl font-bold text-secondary mb-2 stat-number">
-                14+
+                7+
               </p>
               <p className="text-lg text-white/80">
                 {language === "ru"
@@ -847,7 +847,7 @@ export default function Home() {
               data-testid="stat-employees"
             >
               <p className="text-5xl md:text-6xl font-bold text-accent mb-2 stat-number">
-                200+
+                50+
               </p>
               <p className="text-lg text-white/80">
                 {language === "ru"
@@ -860,7 +860,7 @@ export default function Home() {
               data-testid="stat-capacity"
             >
               <p className="text-5xl md:text-6xl font-bold text-white mb-2 stat-number">
-                60K
+                10K
               </p>
               <p className="text-lg text-white/80">
                 {language === "ru" ? "изделий в месяц" : "items per month"}
